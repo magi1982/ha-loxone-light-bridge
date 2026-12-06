@@ -2,6 +2,12 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.3.0] – 2026-12-06
+### Changed
+- **Quality scale Platinum (self-assessed):** strict typing of the whole integration (`mypy --strict`), more than 95 % test coverage inside Home Assistant and 100 % for the setup dialog. The CI checks all three on every change. See `quality_scale.yaml`.
+### Tests
+- Setup dialog: a listen address that does not exist, a reserved receive port, no address for the listen choice, a wrong prefix when you reconfigure, and the port check itself.
+
 ## [0.2.0] – 2026-12-06
 ### Added
 - **Own page in the sidebar: "Light Bridge"** (administrators only). Same look as Bifrost: Home Assistant colours, light and dark mode with neon accents, German or English (from Home Assistant). Works on the phone.

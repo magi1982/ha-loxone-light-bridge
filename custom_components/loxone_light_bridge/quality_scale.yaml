@@ -1,0 +1,83 @@
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: exempt
+    comment: Push only – Loxone sends commands over UDP or the webhook; light states are sent back on change. Nothing is polled.
+  brands: done
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency: done
+  docs-actions: done
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: exempt
+    comment: >-
+      The only entities are diagnostic counters of the bridge itself. They are always known; the lights belong to
+      their own integrations.
+  integration-owner: done
+  log-when-unavailable:
+    status: exempt
+    comment: UDP and the webhook keep no connection that could become unavailable.
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: No authentication – Loxone sends to the bridge; the webhook id is created by the bridge.
+  test-coverage: done
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: The Miniserver cannot be discovered for this purpose; the user enters its address once.
+  discovery-update-info:
+    status: exempt
+    comment: No discovery (see discovery).
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: One device per config entry (the bridge). Lights are mappings (config subentries), not devices.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: >-
+      Nothing needs a fix outside the dialogs. Setup problems (port busy, no address) are translated
+      ConfigEntryNotReady messages; wrong lines are counted in the diagnostic sensors and the log of the page.
+  stale-devices:
+    status: exempt
+    comment: One device per config entry; it is removed with the entry.
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No external library – Home Assistant and the Python standard library only.
+  inject-websession:
+    status: exempt
+    comment: No HTTP client – never HTTP to Loxone; feedback goes over UDP.
+  strict-typing: done

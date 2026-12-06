@@ -134,4 +134,3 @@ async def test_reconfigure_bad_prefix(hass: Any, loaded: MockConfigEntry) -> Non
     result = await loaded.start_reconfigure_flow(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"miniserver": "192.0.2.11", "prefix": "L;X"})
     assert result["errors"] == {"prefix": "bad_prefix"}
-
