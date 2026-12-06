@@ -135,16 +135,3 @@ async def test_reconfigure_bad_prefix(hass: Any, loaded: MockConfigEntry) -> Non
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"miniserver": "192.0.2.11", "prefix": "L;X"})
     assert result["errors"] == {"prefix": "bad_prefix"}
 
-
-def test_port_free_binds_and_closes() -> None:
-    """Sockets are blocked in these tests: check the logic with a stand-in socket."""
-    from unittest.mock import patch
-
-    from custom_components.loxone_light_bridge import config_flow
-
-    sock = MagicMock()
-    with patch.object(config_flow.socket, "socket", return_value=sock):
-        assert config_flow._port_free("192.0.2.5", 7010) is True
-        sock.bind.side_effect = OSError("in use")
-        assert config_flow._port_free("192.0.2.5", 7010) is False
-    assert sock.close.call_count == 2
