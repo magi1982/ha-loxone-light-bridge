@@ -44,7 +44,7 @@ from .const import (
     RESERVED_PORTS,
     SUBENTRY_LIGHT,
 )
-from .logic import codec, net, protocol
+from .logic import codec, mapping, net, protocol
 from .netinfo import async_listen_field, async_resolve
 
 
@@ -237,34 +237,17 @@ class LoxoneLightBridgeOptionsFlow(OptionsFlow):
 class LightMappingFlow(ConfigSubentryFlow):
     """Add or change one light: Loxone name ↔ Home Assistant light."""
 
-    def _taken(self, name: str, keep: str | None = None) -> bool:
+    def _taken(self, keep: str | None = None) -> list[str]:
+        """Loxone names of the other lights of this bridge."""
         entry = self._get_entry()
-        for sub_id, sub in entry.subentries.items():
-            if sub.subentry_type == SUBENTRY_LIGHT and sub_id != keep and str(sub.data.get(MAP_NAME, "")).lower() == name:
-                return True
-        return False
+        return [
+            str(sub.data.get(MAP_NAME, ""))
+            for sub_id, sub in entry.subentries.items()
+            if sub.subentry_type == SUBENTRY_LIGHT and sub_id != keep
+        ]
 
     def _check(self, user_input: dict[str, Any], keep: str | None = None) -> tuple[dict[str, Any], dict[str, str]]:
-        errors: dict[str, str] = {}
-        name = protocol.check_name(user_input.get(MAP_NAME))
-        entity_id = str(user_input.get(MAP_ENTITY) or "")
-        if name is None:
-            errors[MAP_NAME] = "bad_name"
-        elif name in protocol.ALL_NAMES:
-            errors[MAP_NAME] = "reserved_name"
-        elif self._taken(name, keep):
-            errors[MAP_NAME] = "name_taken"
-        if not entity_id.startswith("light."):
-            errors[MAP_ENTITY] = "bad_entity"
-        kind = str(user_input.get(MAP_KIND, codec.KIND_AUTO))
-        data = {
-            MAP_NAME: name or "",
-            MAP_ENTITY: entity_id,
-            MAP_KIND: kind if kind in codec.KINDS else codec.KIND_AUTO,
-            MAP_TRANSITION: round(float(user_input.get(MAP_TRANSITION, DEFAULT_TRANSITION)), 1),
-            MAP_FEEDBACK: bool(user_input.get(MAP_FEEDBACK, True)),
-        }
-        return data, errors
+        return mapping.check(user_input, self._taken(keep))
 
     @staticmethod
     def _schema(values: dict[str, Any]) -> vol.Schema:

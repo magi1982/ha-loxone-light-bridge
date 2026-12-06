@@ -68,7 +68,7 @@ def test_kinds_and_sensors_are_translated():
 
 def test_error_keys_are_translated():
     en = _en()
-    src = (COMP / "config_flow.py").read_text()
+    src = (COMP / "config_flow.py").read_text() + (COMP / "logic" / "mapping.py").read_text()
     for key in set(re.findall(r'errors\[[^\]]+\] = "([a-z_]+)"', src)):
         assert key in en["config"]["error"] or key in en["config_subentries"]["light"]["error"], key
     for key in set(re.findall(r'translation_key="([a-z_]+)"', (COMP / "bridge.py").read_text() + (COMP / "__init__.py").read_text())):
@@ -146,3 +146,47 @@ def test_hacs_and_brand_files():
     assert hacs["name"] == "Loxone Light Bridge"
     for name in ("icon.png", "icon@2x.png", "logo.png", "logo@2x.png", "dark_logo.png", "dark_logo@2x.png"):
         assert (COMP / "brand" / name).is_file(), name
+
+
+def _panel():
+    return (COMP / "frontend" / "panel.js").read_text(encoding="utf-8")
+
+
+def _panel_keys(lang):
+    src = _panel()
+    block = src.split(f"  {lang}: {{", 1)[1].split("\n  },", 1)[0]
+    return set(re.findall(r"(?:^|[\s,{])([a-z0-9_]+):\s*\"", block))
+
+
+def test_panel_texts_german_and_english():
+    en, de = _panel_keys("en"), _panel_keys("de")
+    assert len(en) > 100
+    assert en == de, sorted(en ^ de)
+
+
+def test_panel_knows_every_error_and_reason():
+    keys = _panel_keys("en")
+    for err in set(re.findall(r'errors\[[A-Z_]+\] = "([a-z_]+)"', (COMP / "logic" / "mapping.py").read_text())) | {"not_found"}:
+        assert f"e_{err}" in keys, err
+    reasons = set(re.findall(r'^R_[A-Z_]+ = "([a-z_]+)"', (COMP / "logic" / "protocol.py").read_text(), re.M))
+    reasons |= set(re.findall(r'^R_[A-Z_]+ = "([a-z_]+)"', (COMP / "bridge.py").read_text(), re.M))
+    for reason in reasons:
+        assert f"r_{reason}" in keys, reason
+    for err in ("not_json", "nothing_found", "too_big"):
+        assert f"imp_err_{err}" in keys
+
+
+def test_panel_version_and_safety():
+    src = _panel()
+    manifest = json.loads((COMP / "manifest.json").read_text())["version"]
+    assert f'const VERSION = "{manifest}"' in src
+    assert "http://" not in src.replace("http://192.0.2", "") and "https://" not in src  # no external files
+    assert "eval(" not in src and "new Function" not in src
+    assert "window.confirm" not in src and "alert(" not in src  # no blocking browser dialogs
+
+
+def test_every_websocket_command_is_admin_only():
+    src = (COMP / "websocket.py").read_text()
+    commands = src.count("@websocket_api.websocket_command(")
+    assert commands >= 9
+    assert src.count("@websocket_api.require_admin") == commands

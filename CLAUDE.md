@@ -24,6 +24,9 @@ bandit -q -r custom_components tools -c pyproject.toml
 python3 tools/send_command.py <ha-ip> 7010 desk 50      # send a command like Loxone
 python3 tools/listen_feedback.py 7011                   # show the states that come back
 python3 tools/banner/make_banner.py                     # docs/images/banner*.png (needs rsvg-convert, Pillow)
+python3 tools/panel_demo/serve.py 8766                  # the page with example data: http://127.0.0.1:8766/?lang=de&theme=dark
+python3 tools/panel_demo/gui_check.py http://127.0.0.1:8766/   # every tab: light/dark, desktop/phone, DE/EN, overflow, buttons, JS errors
+python3 tools/panel_demo/screenshots.py                 # README screenshots (example data only)
 ```
 
 ## Architecture (custom_components/loxone_light_bridge)
@@ -32,4 +35,7 @@ python3 tools/banner/make_banner.py                     # docs/images/banner*.pn
   `templates.py` (Loxone Config XML), `net.py` (receiver address, from Loxone Logger).
 - `bridge.py` – UDP receiver (sender filter), webhook, light actions with own contexts, state listener, throttled UDP feedback, stats.
 - `config_flow.py` – setup (Miniserver, prefix, transport), reconfigure, options, light mappings as config subentries (`light`).
-- `__init__.py` – entry setup, action `export_loxone_templates` (admin only). `sensor.py` – diagnostic sensors. `diagnostics.py`.
+- `__init__.py` – entry setup (debounced reload), action `export_loxone_templates` (admin only). `sensor.py` – diagnostic sensors. `diagnostics.py`.
+- `logic/mapping.py` (checks for one light, used by the dialog and the page), `logic/naming.py` (Loxone names, suggestions per area), `logic/importer.py` (loxHueBridge config.json).
+- `websocket.py` – API of the page, every command `require_admin` + voluptuous schema (a test checks this). `panel.py` – sidebar page (static path + panel_custom, admin only).
+- `frontend/panel.js` – the whole page (plain web component, no build, no external files). Texts in `T.en` / `T.de` (same keys – a test checks this). Every UI change: run `gui_check.py`, look at light/dark/phone.

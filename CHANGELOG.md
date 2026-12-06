@@ -2,6 +2,24 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.2.0] – 2026-12-06
+### Added
+- **Own page in the sidebar: "Light Bridge"** (administrators only). Same look as Bifrost: Home Assistant colours, light and dark mode with neon accents, German or English (from Home Assistant). Works on the phone.
+  - **Overview:** counters (lights, received, applied, sent to Loxone, rejected), the active transports at a glance, and a live tile for every light with its real colour, the last value from Loxone and buttons *On*, *Off* and *Send to Loxone*.
+  - **Lights:** search, filter by room, add, change and delete lights in a dialog (the Loxone name is suggested from the room and the light name).
+  - **Suggestions per room:** every light that is not connected yet, with a suggested name. Select and add many lights at once.
+  - **Take over from loxHueBridge:** choose or paste its `config.json`. The bridge finds the Hue lights by their Hue id or name and shows the result first. Nothing is saved before you confirm.
+  - **Log:** the last 100 messages (commands, states, rejected, tests) with filters.
+  - **Loxone:** the three steps for Loxone Config with addresses, commands, copy buttons and downloads of the templates. The webhook id is hidden until you show it.
+- Websocket API for the page (administrators only): state, suggestions, add/change/delete lights, add many, test, send state, import, templates.
+- Tools: `tools/panel_demo/serve.py` (demo page with example data) and `tools/panel_demo/gui_check.py` (checks every tab in light/dark, desktop/phone, German/English: no text overflow, every button works, no JavaScript errors).
+### Changed
+- The setup dialog and the page use the same checks for a light (`logic/mapping.py`).
+- Many changes at once (for example 10 suggestions) restart the bridge only once.
+- The log keeps the last 100 messages (before: 30).
+### Security
+- Every websocket command checks its input with a schema and is for administrators only (a test checks this). The page loads no external files.
+
 ## [0.1.0] – 2026-12-06
 ### Added
 - First test version. Loxone switches any Home Assistant light or light group: Philips Hue, Zigbee, Shelly, WLED, Matter and more.

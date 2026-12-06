@@ -5,7 +5,7 @@
 # Loxone Light Bridge for Home Assistant
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-loxone-light-bridge/releases"><img src="https://img.shields.io/badge/version-0.1.0-1E63E9" alt="Version"></a>
+  <a href="https://github.com/magi1982/ha-loxone-light-bridge/releases"><img src="https://img.shields.io/badge/version-0.2.0-1E63E9" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.6%2B-18A0D8" alt="Home Assistant"></a>
   <a href="https://github.com/magi1982/ha-loxone-light-bridge/actions/workflows/ci.yaml"><img src="https://github.com/magi1982/ha-loxone-light-bridge/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
   <a href="https://github.com/magi1982/ha-loxone-light-bridge/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
@@ -14,14 +14,23 @@
 
 <p align="center">🇬🇧 <b>English</b> · 🇩🇪 <a href="#deutsch">Deutsch</a></p>
 
-> Status: **0.1.0 (first test version)** · Home Assistant 2025.6 or newer
+> Status: **0.2.0** · Home Assistant 2025.6 or newer
 
 Loxone Light Bridge lets your **Loxone Miniserver switch any light in Home Assistant** – Philips Hue, Zigbee (ZHA, Zigbee2MQTT), IKEA, Shelly, WLED, Matter and every other light or light group. Home Assistant sends the state of the light back to Loxone, so the Loxone app shows the correct state.
 
 It replaces separate bridge containers such as loxHueBridge. You need no extra Docker container, no own Hue token and no extra hardware. Home Assistant already talks to your lights – the bridge only connects Loxone to them.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-01-overview-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-01-overview.png" width="100%" alt="Light Bridge page: overview with live tiles">
+</picture>
+
+> The screenshots use example data.
+
 ## Highlights
+- **Own page in the sidebar** – overview with live tiles, lights, log and a Loxone guide. Light and dark, German and English, works on the phone.
 - **Every light in Home Assistant**, not only Hue. Light groups work too.
+- **Fast setup:** suggestions per room and a take-over of your loxHueBridge `config.json`.
 - **You select the transport.** UDP in both directions (recommended), or HTTP (local webhook) for commands from Loxone.
 - **State back to Loxone** over UDP, with a limit per light and no echo of Loxone's own changes.
 - **Loxone formats built in:** on/off, 0–100 %, RGB (`BBBGGGRRR`) and tunable white (`20BBBKKKK`). RGB for a white-only light becomes a colour temperature.
@@ -67,8 +76,27 @@ The Loxone MQTT plugin is limited to 16 subscriptions and 16 publishes and needs
   </tr>
 </table>
 
+## The Light Bridge page
+After the setup, **Light Bridge** appears in the sidebar (administrators only).
+
+| Tab | What you do there |
+|---|---|
+| **Overview** | Counters, the active transports and a live tile for every light: real colour, last value from Loxone, buttons *On*, *Off* and *Send to Loxone*. |
+| **Lights** | Search, filter by room, add, change and delete lights. **Suggestions per room** add many lights at once. **Take over from loxHueBridge** reads its `config.json`. |
+| **Log** | The last 100 messages: commands, states, rejected messages and tests. |
+| **Loxone** | The three steps for Loxone Config: addresses, commands, copy buttons and the templates as downloads. |
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-02-lights.png" width="100%" alt="Lights"><br><b>Lights</b><br><sub>Suggestions per room and the take-over from loxHueBridge.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-03-loxone.png" width="100%" alt="Loxone"><br><b>Loxone</b><br><sub>Every address and command for Loxone Config, with downloads.</sub></td>
+  </tr>
+</table>
+
 ## Add your lights
-*Settings → Devices & services → Loxone Light Bridge → **Add light***
+**On the page:** *Light Bridge → Lights → Add light*, or select suggestions per room.
+
+**In the settings:** *Settings → Devices & services → Loxone Light Bridge → **Add light***
 
 | Field | Meaning |
 |---|---|
@@ -81,7 +109,9 @@ The Loxone MQTT plugin is limited to 16 subscriptions and 16 publishes and needs
 Change or delete a light with ⋮ next to it.
 
 ## Set up Loxone Config
-**Fast way:** create the templates with the action **Create Loxone Config templates** (*Developer tools → Actions → Loxone Light Bridge: Create Loxone Config templates*, select your Miniserver, switch on *Save as files*). The files are in the folder `loxone_light_bridge` in your Home Assistant configuration folder:
+**Fastest way:** open *Light Bridge → Loxone* and download the templates.
+
+**With an action:** create the templates with the action **Create Loxone Config templates** (*Developer tools → Actions → Loxone Light Bridge: Create Loxone Config templates*, select your Miniserver, switch on *Save as files*). The files are in the folder `loxone_light_bridge` in your Home Assistant configuration folder:
 
 | File | Use |
 |---|---|
@@ -131,7 +161,7 @@ Change the Miniserver address or the prefix with ⋮ → **Reconfigure**. Your l
 3. In Loxone Config, point the virtual outputs to Home Assistant (UDP or HTTP, see above) and change the virtual UDP input port if needed.
 4. Test every light. Then stop the loxHueBridge container. Keep it until everything works.
 
-An import of the loxHueBridge configuration is planned for 0.2.
+**Faster:** open *Light Bridge → Lights → Take over from loxHueBridge* and choose the `config.json` from the `data` folder of the container. The bridge finds the Hue lights by their Hue id or name. Check the list, then select *Take over*.
 
 ## Test without Loxone
 ```bash
@@ -153,7 +183,7 @@ Every entity of the `light` domain in Home Assistant, including light groups. Fi
 - `LB;all;0` switches every connected light off (for example with the *All off* function of Loxone).
 
 ## Diagnostics
-The device *Loxone Light Bridge* has these diagnostic sensors: *Received commands*, *Applied commands*, *Sent states*, *Rejected messages* (reasons as attributes), *Last command*, *Lights*. *Download diagnostics* shows the last 30 messages. The webhook id and the addresses are removed.
+The device *Loxone Light Bridge* has these diagnostic sensors: *Received commands*, *Applied commands*, *Sent states*, *Rejected messages* (reasons as attributes), *Last command*, *Lights*. *Download diagnostics* and the page show the last 100 messages. The webhook id and the addresses are removed.
 
 ## Troubleshooting
 - **Nothing happens:** look at *Received commands*. If it stays at 0, check the address and port of the virtual output. If *Rejected messages* goes up, read the reason: `other_sender` (wrong Miniserver address), `unknown_name` (name not added), `other_prefix`, `bad_value`.
@@ -180,7 +210,8 @@ Details and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 - *Automatic* reads `1` as "on", not as 1 %. Select *Dimmer* if you need 1 %.
 - Pure red on an RGB circuit has no leading digits (`100`). Select *Colour* for RGB circuits.
 - The templates for Loxone Config follow the format of exported Loxone templates. Check the first import.
-- 0.1.0 has no own panel yet. The panel with live view, tests and loxHueBridge import comes in 0.2.
+- The file format of loxHueBridge is not documented. The take-over finds the usual fields. Check the list before you take it over.
+- MQTT, sensors and buttons to Loxone are planned for 0.3.
 
 ## Credits
 Inspired by [loxHueBridge](https://github.com/bausi2k/loxhuebridge) by bausi2k. No code is copied. The Loxone value formats are the same as in [Loxone Logger](https://github.com/magi1982/ha-loxone-logger). Loxone is a trademark of Loxone Electronics GmbH. Philips Hue is a trademark of Signify. This project is not connected to either company.
@@ -210,14 +241,23 @@ Inspired by [loxHueBridge](https://github.com/bausi2k/loxhuebridge) by bausi2k. 
 
 <p align="center">🇬🇧 <a href="#loxone-light-bridge-for-home-assistant">English</a> · 🇩🇪 <b>Deutsch</b></p>
 
-> Stand: **0.1.0 (erste Testversion)** · Home Assistant 2025.6 oder neuer
+> Stand: **0.2.0** · Home Assistant 2025.6 oder neuer
 
 Mit Loxone Light Bridge **schaltet dein Loxone Miniserver jede Lampe in Home Assistant** – Philips Hue, Zigbee (ZHA, Zigbee2MQTT), IKEA, Shelly, WLED, Matter und jede andere Lampe oder Lichtgruppe. Home Assistant sendet den Zustand der Lampe an Loxone zurück. So zeigt die Loxone-App den richtigen Zustand.
 
 Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst keinen zusätzlichen Docker-Container, keinen eigenen Hue-Schlüssel und keine zusätzliche Hardware. Home Assistant spricht schon mit deinen Lampen – die Brücke verbindet nur Loxone damit.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-01-overview-dark.de.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-01-overview.de.png" width="100%" alt="Seite Light Bridge: Übersicht mit Live-Kacheln">
+</picture>
+
+> Die Screenshots zeigen Beispieldaten.
+
 ## Das Wichtigste
+- **Eigene Seite in der Seitenleiste** – Übersicht mit Live-Kacheln, Lampen, Protokoll und Loxone-Anleitung. Hell und dunkel, Deutsch und Englisch, auch am Handy.
 - **Jede Lampe in Home Assistant**, nicht nur Hue. Lichtgruppen gehen auch.
+- **Schnell eingerichtet:** Vorschläge pro Raum und Übernahme deiner loxHueBridge-`config.json`.
 - **Du wählst den Weg.** UDP in beide Richtungen (empfohlen) oder HTTP (lokaler Webhook) für Befehle von Loxone.
 - **Zustand zurück an Loxone** über UDP, mit Grenze pro Lampe und ohne Echo von Änderungen, die Loxone selbst geschickt hat.
 - **Loxone-Formate eingebaut:** Ein/Aus, 0–100 %, RGB (`BBBGGGRRR`) und Tunable White (`20BBBKKKK`). RGB an einer reinen Weiss-Lampe wird zur Farbtemperatur.
@@ -263,8 +303,27 @@ Das MQTT-Plugin von Loxone ist auf 16 Subscriptions und 16 Publishes begrenzt un
   </tr>
 </table>
 
+## Die Seite Light Bridge
+Nach der Einrichtung erscheint **Light Bridge** in der Seitenleiste (nur für Administratoren).
+
+| Tab | Was du dort machst |
+|---|---|
+| **Übersicht** | Zähler, die aktiven Wege und eine Live-Kachel pro Lampe: echte Farbe, letzter Wert von Loxone, Knöpfe *Ein*, *Aus* und *An Loxone senden*. |
+| **Lampen** | Suchen, nach Raum filtern, Lampen hinzufügen, ändern und löschen. **Vorschläge pro Raum** fügen viele Lampen auf einmal hinzu. **Von loxHueBridge übernehmen** liest ihre `config.json`. |
+| **Protokoll** | Die letzten 100 Meldungen: Befehle, Zustände, abgelehnte Meldungen und Tests. |
+| **Loxone** | Die drei Schritte für Loxone Config: Adressen, Befehle, Kopier-Knöpfe und die Vorlagen zum Herunterladen. |
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-02-lights.de.png" width="100%" alt="Lampen"><br><b>Lampen</b><br><sub>Vorschläge pro Raum und die Übernahme aus loxHueBridge.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/screenshot-03-loxone.de.png" width="100%" alt="Loxone"><br><b>Loxone</b><br><sub>Jede Adresse und jeder Befehl für Loxone Config, mit Downloads.</sub></td>
+  </tr>
+</table>
+
 ## Lampen hinzufügen
-*Einstellungen → Geräte & Dienste → Loxone Light Bridge → **Lampe hinzufügen***
+**Auf der Seite:** *Light Bridge → Lampen → Lampe hinzufügen*, oder Vorschläge pro Raum auswählen.
+
+**In den Einstellungen:** *Einstellungen → Geräte & Dienste → Loxone Light Bridge → **Lampe hinzufügen***
 
 | Feld | Bedeutung |
 |---|---|
@@ -277,7 +336,9 @@ Das MQTT-Plugin von Loxone ist auf 16 Subscriptions und 16 Publishes begrenzt un
 Ändern oder löschen kannst du eine Lampe mit ⋮ daneben.
 
 ## Loxone Config einrichten
-**Schneller Weg:** Erstelle die Vorlagen mit der Aktion **Vorlagen für Loxone Config erstellen** (*Entwicklerwerkzeuge → Aktionen → Loxone Light Bridge: Vorlagen für Loxone Config erstellen*, Miniserver wählen, *Als Dateien speichern* einschalten). Die Dateien liegen im Ordner `loxone_light_bridge` im Konfigurationsordner von Home Assistant:
+**Am schnellsten:** Öffne *Light Bridge → Loxone* und lade die Vorlagen herunter.
+
+**Mit einer Aktion:** Erstelle die Vorlagen mit der Aktion **Vorlagen für Loxone Config erstellen** (*Entwicklerwerkzeuge → Aktionen → Loxone Light Bridge: Vorlagen für Loxone Config erstellen*, Miniserver wählen, *Als Dateien speichern* einschalten). Die Dateien liegen im Ordner `loxone_light_bridge` im Konfigurationsordner von Home Assistant:
 
 | Datei | Wofür |
 |---|---|
@@ -327,7 +388,7 @@ Die Adresse des Miniservers oder das Präfix änderst du mit ⋮ → **Neu konfi
 3. Stelle in Loxone Config die virtuellen Ausgänge auf Home Assistant um (UDP oder HTTP, siehe oben) und passe bei Bedarf den Port des virtuellen UDP-Eingangs an.
 4. Teste jede Lampe. Stoppe danach den loxHueBridge-Container. Lösche ihn erst, wenn alles läuft.
 
-Ein Import der loxHueBridge-Konfiguration ist für 0.2 geplant.
+**Schneller:** Öffne *Light Bridge → Lampen → Von loxHueBridge übernehmen* und wähle die `config.json` aus dem Ordner `data` des Containers. Die Brücke findet die Hue-Lampen über ihre Hue-ID oder ihren Namen. Prüfe die Liste und wähle dann *Übernehmen*.
 
 ## Ohne Loxone testen
 ```bash
@@ -349,7 +410,7 @@ Jede Entität der Domäne `light` in Home Assistant, auch Lichtgruppen. Die erst
 - `LB;alles;0` schaltet alle verbundenen Lampen aus (zum Beispiel mit der *Alles aus*-Funktion von Loxone).
 
 ## Diagnose
-Das Gerät *Loxone Light Bridge* hat diese Diagnose-Sensoren: *Empfangene Befehle*, *Ausgeführte Befehle*, *Gesendete Zustände*, *Abgelehnte Meldungen* (Gründe als Attribute), *Letzter Befehl*, *Lampen*. *Diagnose herunterladen* zeigt die letzten 30 Meldungen. Webhook-ID und Adressen sind entfernt.
+Das Gerät *Loxone Light Bridge* hat diese Diagnose-Sensoren: *Empfangene Befehle*, *Ausgeführte Befehle*, *Gesendete Zustände*, *Abgelehnte Meldungen* (Gründe als Attribute), *Letzter Befehl*, *Lampen*. *Diagnose herunterladen* und die Seite zeigen die letzten 100 Meldungen. Webhook-ID und Adressen sind entfernt.
 
 ## Fehlerbehebung
 - **Nichts passiert:** Schau auf *Empfangene Befehle*. Bleibt der Wert bei 0, prüfe Adresse und Port des virtuellen Ausgangs. Steigt *Abgelehnte Meldungen*, lies den Grund: `other_sender` (falsche Miniserver-Adresse), `unknown_name` (Name nicht hinzugefügt), `other_prefix`, `bad_value`.
@@ -376,7 +437,8 @@ Details und wie du eine Sicherheitslücke meldest: [SECURITY.md](SECURITY.md).
 - *Automatisch* liest `1` als „ein“, nicht als 1 %. Wähle *Dimmer*, wenn du 1 % brauchst.
 - Reines Rot an einem RGB-Kreis hat keine führenden Ziffern (`100`). Wähle *Farbe* für RGB-Kreise.
 - Die Vorlagen für Loxone Config folgen dem Format exportierter Loxone-Vorlagen. Prüfe den ersten Import.
-- 0.1.0 hat noch keine eigene Seite in Home Assistant. Die Seite mit Live-Ansicht, Tests und loxHueBridge-Import kommt mit 0.2.
+- Das Dateiformat von loxHueBridge ist nicht dokumentiert. Die Übernahme findet die üblichen Felder. Prüfe die Liste vor der Übernahme.
+- MQTT, Sensoren und Taster an Loxone sind für 0.3 geplant.
 
 ## Dank
 Inspiriert von [loxHueBridge](https://github.com/bausi2k/loxhuebridge) von bausi2k. Es ist kein Code übernommen. Die Loxone-Wertformate sind dieselben wie im [Loxone Logger](https://github.com/magi1982/ha-loxone-logger). Loxone ist eine Marke der Loxone Electronics GmbH. Philips Hue ist eine Marke von Signify. Dieses Projekt steht mit keiner der beiden Firmen in Verbindung.

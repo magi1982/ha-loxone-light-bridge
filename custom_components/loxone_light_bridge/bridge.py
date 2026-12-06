@@ -52,6 +52,7 @@ LOG = logging.getLogger(__package__)
 
 VIA_UDP = "udp"
 VIA_HTTP = "http"
+VIA_TEST = "test"
 R_SENDER = "other_sender"
 R_UNKNOWN = "unknown_name"
 R_MISSING = "missing_light"
@@ -89,7 +90,7 @@ class Stats:
         self.last_command: str | None = None
 
     def note(self, via: str, status: str, text: str) -> None:
-        self.last.append({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "via": via, "status": status, "text": text[:80]})
+        self.last.append({"time": time.time(), "via": via, "status": status, "text": text[:80]})
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -125,6 +126,7 @@ class Bridge:
         self.webhook_id = str(entry.data[CONF_WEBHOOK_ID])
         self.stats = Stats()
         self.mappings: dict[str, Mapping] = {}
+        self.last_value: dict[str, str] = {}  # last value from Loxone per name (for the panel)
         self.by_entity: dict[str, list[Mapping]] = {}
         self.listen_host: str | None = None
         self._receiver: asyncio.DatagramTransport | None = None
@@ -292,7 +294,30 @@ class Bridge:
         self.stats.applied += 1
         self.stats.last_command = f"{mapping.name} → {command.service}"
         self.stats.note(via, "ok", f"{mapping.name};{number:g}")
+        self.last_value[mapping.name] = f"{number:g}"
         return True
+
+    @callback
+    def test_command(self, name: str, raw: str) -> bool:
+        """Apply a value as if Loxone had sent it (test button in the panel)."""
+        return self._handle_item(Message(name, raw), VIA_TEST)
+
+    @callback
+    def send_state_now(self, name: str) -> int | None:
+        """Send the current state of one light to Loxone at once (test button). Returns the value or None."""
+        mapping = self.mappings.get(name)
+        if mapping is None or self._sender is None:
+            return None
+        state = self.hass.states.get(mapping.entity_id)
+        if state is None:
+            return None
+        value = codec.encode_state(state.state, dict(state.attributes), mapping.kind)
+        if value is None:
+            return None
+        self.throttle.forget(name)
+        self.throttle.offer(name, value, time.monotonic())
+        self._send(name)
+        return value
 
     # ---------- Home Assistant → Loxone
 

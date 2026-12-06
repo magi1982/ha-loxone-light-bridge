@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_light_bridge"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 PLATFORMS = ["sensor"]
 
 # setup (entry.data)
@@ -54,6 +54,12 @@ SERVICE_EXPORT = "export_loxone_templates"
 EXPORT_DIR = "loxone_light_bridge"  # folder in the Home Assistant config folder
 
 OWN_CONTEXTS = 64  # remembered contexts of our own commands (to skip the feedback of Loxone's own changes)
-LAST_MESSAGES = 30  # messages kept for diagnostics
+LAST_MESSAGES = 100  # messages kept for the panel log and the diagnostics
 STATS_INTERVAL = 10  # seconds between updates of the diagnostic entities
 SIGNAL_STATS = "loxone_light_bridge_stats_{}"  # format with entry_id
+
+# panel (sidebar page for administrators)
+PANEL_URL = "loxone-light-bridge"
+PANEL_ELEMENT = "loxone-light-bridge-panel"
+PANEL_STATIC = "/loxone_light_bridge_static"
+PANEL_ICON = "mdi:lightbulb-group-outline"

@@ -103,3 +103,13 @@ async def loaded(hass: Any, entry: MockConfigEntry, udp: AsyncMock) -> MockConfi
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+@pytest.fixture(autouse=True)
+def no_panel() -> Generator[AsyncMock]:
+    """The sidebar page needs the frontend package, which the test environment does not have."""
+    with (
+        patch("custom_components.loxone_light_bridge.panel.async_register", AsyncMock()) as mock,
+        patch("custom_components.loxone_light_bridge.panel.async_unregister", MagicMock()),
+    ):
+        yield mock

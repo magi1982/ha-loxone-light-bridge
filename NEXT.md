@@ -10,7 +10,10 @@
 4. Test HTTP: switch on *Receive commands over HTTP*, use the HTTP template.
 5. Then switch the other lights, stop the loxHueBridge container (keep it until all works).
 
-## 0.2.0 – ideas (no code yet)
+## 0.2.0 – built (2026-12-06)
+- Sidebar page (Overview, Lights, Log, Loxone), suggestions per room, loxHueBridge take-over, test buttons, template downloads, websocket API (admin only), demo + GUI check tools.
+
+## 0.2.0 – original ideas (for reference)
 - Own panel in Home Assistant (HA style, light/dark): overview with live tiles, mappings table with search and room filter, test button per light and per transport, live log (light / feedback / rejected), Loxone export with download buttons.
 - Setup assistant: suggestions per area (all lights of a room at once, names from the area + light name, ä → ae).
 - Import of a loxHueBridge `config.json` (Hue id → HA entity).
