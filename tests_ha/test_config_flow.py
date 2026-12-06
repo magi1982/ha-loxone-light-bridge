@@ -36,7 +36,6 @@ async def test_user_flow_creates_entry(hass: Any) -> None:
 
 
 async def test_user_flow_errors(hass: Any, port_free: MagicMock) -> None:
-    port_free.return_value = False
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     bad = {**USER, "miniserver": "127.0.0.1", "prefix": "L;B", "feedback_port": 7777}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
@@ -47,6 +46,7 @@ async def test_user_flow_errors(hass: Any, port_free: MagicMock) -> None:
     }
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {**USER, "receive_udp": False, "receive_http": False})
     assert result["errors"] == {"base": "no_receiver"}
+    port_free.return_value = False
     result = await hass.config_entries.flow.async_configure(result["flow_id"], USER)
     assert result["errors"] == {"receive_port": "port_in_use"}
 
