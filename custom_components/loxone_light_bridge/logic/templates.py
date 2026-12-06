@@ -8,13 +8,14 @@ Import in Loxone Config: copy the file to the template folder of Loxone Config
 from __future__ import annotations
 
 from collections.abc import Iterable
-from xml.sax.saxutils import quoteattr
+from html import escape
 
 MIN_VERSION = "16011106"  # Loxone Config 16.1 – older versions ignore the info element
 
 
 def _a(value: object) -> str:
-    return quoteattr(str(value))
+    """A quoted, escaped XML attribute value (& < > " ' are escaped)."""
+    return '"' + escape(str(value), quote=True) + '"'
 
 
 def _names(names: Iterable[str]) -> list[str]:
