@@ -178,7 +178,7 @@ def _save(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any], subentr
     return {}
 
 
-_LIGHT_SCHEMA = {
+_LIGHT_SCHEMA: dict[Any, Any] = {
     vol.Required("name"): _NAME,
     vol.Required("entity_id"): _ENTITY,
     vol.Optional("kind", default=codec.KIND_AUTO): vol.In(codec.KINDS),
@@ -226,7 +226,8 @@ def ws_add_many(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
         _not_found(connection, msg["id"])
         return
     entry, _bridge_ = found
-    added, failed = [], []
+    added: list[Any] = []
+    failed: list[Any] = []
     for item in msg["items"]:
         errors = _save(hass, entry, {**item, "kind": codec.KIND_AUTO, "transition": mapping.DEFAULT_TRANSITION, "feedback": True}, None)
         (failed if errors else added).append({**item, "errors": errors} if errors else item)

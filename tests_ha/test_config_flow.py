@@ -113,3 +113,24 @@ async def test_add_and_change_light(hass: Any, loaded: MockConfigEntry, udp: Asy
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert loaded.subentries[sub.subentry_id].data["kind"] == "color"
+
+
+async def test_more_option_errors(hass: Any, port_free: MagicMock) -> None:
+    """A listen address that does not exist, a reserved receive port, and no address for the listen choice."""
+    from unittest.mock import patch
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**USER, "receive_port": 7777})
+    assert result["errors"] == {"receive_port": "reserved_port"}
+    with patch("custom_components.loxone_light_bridge.config_flow.net.check_listen", return_value=None):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER)
+    assert result["errors"] == {"listen_address": "bad_listen"}
+    with patch("custom_components.loxone_light_bridge.config_flow.async_resolve", AsyncMock(return_value=None)):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER)
+    assert result["errors"] == {"listen_address": "no_address"}
+
+
+async def test_reconfigure_bad_prefix(hass: Any, loaded: MockConfigEntry) -> None:
+    result = await loaded.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"miniserver": "192.0.2.11", "prefix": "L;X"})
+    assert result["errors"] == {"prefix": "bad_prefix"}
