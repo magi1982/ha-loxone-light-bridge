@@ -2,6 +2,16 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.3.1] – 2026-12-06
+### Changed
+- **Marketplace ready:** `categories` in `manifest.json`; the HACS check now runs without `ignore` (brands, topics and description are set).
+### Docs
+- README (English and German): "At a glance" (what it does, who it is for, what it replaces), quick start, compatibility and FAQ.
+- **`llms.txt`:** a short summary for AI assistants. A documentation website on GitHub Pages (English and German) is built from the README.
+- Issue templates for bugs and ideas, `CONTRIBUTING.md`.
+### Tests
+- Version, changelog, Marketplace rules and the new findability files are checked.
+
 ## [0.3.0] – 2026-12-06
 ### Changed
 - **Quality scale Platinum (self-assessed):** strict typing of the whole integration (`mypy --strict`), more than 95 % test coverage inside Home Assistant and 100 % for the setup dialog. The CI checks all three on every change. See `quality_scale.yaml`.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_light_bridge"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 PLATFORMS = ["sensor"]
 
 # setup (entry.data)

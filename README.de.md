@@ -29,6 +29,14 @@ Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst 
 
 > Die Screenshots zeigen Beispieldaten.
 
+<!-- magi-glance:start -->
+### Auf einen Blick
+
+- **Was es macht:** Loxone Light Bridge lässt einen Loxone Miniserver jede Lampe in Home Assistant schalten – Philips Hue und jede andere Licht-Entität. Loxone sendet Befehle über UDP oder einen lokalen Webhook. Die Bridge sendet den Zustand per UDP an Loxone zurück.
+- **Für wen:** Loxone-Nutzer mit Lampen in Home Assistant (zum Beispiel Hue), die diese mit Loxone-Tastern, Szenen und der Loxone-App steuern wollen.
+- **Was es ersetzt:** Ein Ersatz für den loxHueBridge-Container. Läuft in Home Assistant und kann eine bestehende loxHueBridge-Konfiguration übernehmen. Funktioniert mit Miniserver Gen 1 und Gen 2.
+<!-- magi-glance:end -->
+
 ## Das Wichtigste
 
 <picture>
@@ -211,10 +219,49 @@ Details und wie du eine Sicherheitslücke meldest: [SECURITY.md](SECURITY.md).
 - Reines Rot an einem RGB-Kreis hat keine führenden Ziffern (`100`). Wähle *Farbe* für RGB-Kreise.
 - Die Vorlagen für Loxone Config folgen dem Format exportierter Loxone-Vorlagen. Prüfe den ersten Import.
 - Das Dateiformat von loxHueBridge ist nicht dokumentiert. Die Übernahme findet die üblichen Felder. Prüfe die Liste vor der Übernahme.
-- MQTT, Sensoren und Taster an Loxone sind für 0.3 geplant.
+- MQTT, Sensoren und Taster an Loxone sind geplant.
 
 ## Dank
 Inspiriert von [loxHueBridge](https://github.com/bausi2k/loxhuebridge) von bausi2k. Es ist kein Code übernommen. Die Loxone-Wertformate sind dieselben wie im [Loxone Logger](https://github.com/magi1982/ha-loxone-logger). Loxone ist eine Marke der Loxone Electronics GmbH. Philips Hue ist eine Marke von Signify. Dieses Projekt steht mit keiner der beiden Firmen in Verbindung.
+
+<!-- magi-marketplace:start -->
+## Schnellstart
+
+1. Installiere **Loxone Light Bridge** im Marketplace (*Einstellungen → Marketplace*) oder mit dem Knopf oben. Füge sie unter *Einstellungen → Geräte & Dienste* hinzu und gib die Miniserver-Adresse ein.
+2. Füge deine Lampen auf der Seite **Light Bridge** in der Seitenleiste hinzu.
+3. Lade die Vorlagen für Loxone Config auf der Seite herunter und importiere sie. Jetzt schaltet Loxone die Lampen.
+
+## Kompatibilität
+
+| Punkt | Details |
+|---|---|
+| Home Assistant | 2025.6 oder neuer (Marketplace: ab 2026.11; ältere Versionen: HACS) |
+| Installationsarten | Home Assistant OS, Container, Core und Supervised. Keine App (Add-on) nötig. Mit Container: Host-Netzwerk nutzen oder die UDP-Ports freigeben. |
+| Lampen | Jede `light`-Entität, auch Lichtgruppen. Getestet mit Philips Hue (offizielle Integration). |
+| Loxone | Miniserver Gen 1 und Gen 2. Keine spezielle Firmware. |
+| Netzwerk | UDP-Ports 7010 (Befehle) und 7011 (Zustände) im lokalen Netz. Nie HTTP zu Loxone. |
+| Grenzen | UDP hat keine Anmeldung; lass den Absenderfilter an und die Ports lokal. MQTT ist geplant. |
+
+## Häufige Fragen
+
+### Wie steuere ich Philips-Hue-Lampen aus Loxone?
+
+Verbinde Hue mit der offiziellen Hue-Integration mit Home Assistant. Installiere Loxone Light Bridge und füge die Hue-Lampen hinzu. Importiere die Vorlagen für Loxone Config. Dann schaltet, dimmt und färbt Loxone die Lampen.
+
+### Was kann ich statt loxHueBridge verwenden?
+
+Loxone Light Bridge macht dasselbe in Home Assistant. Sie kann deine loxHueBridge-Konfiguration (config.json) übernehmen.
+
+### Sieht Loxone, wenn eine Lampe in der Hue-App geändert wird?
+
+Ja. Die Bridge sendet jede Zustandsänderung an einen virtuellen UDP-Eingang in Loxone zurück.
+
+### Kann ich auch Loxone-Werte nach Home Assistant holen?
+
+Nutze dafür Loxone Logger. Er bringt jeden Loxone-Wert mit einem Logger nach Home Assistant.
+
+Dokumentation als Webseite: [https://magi1982.github.io/ha-loxone-light-bridge/](https://magi1982.github.io/ha-loxone-light-bridge/) · Zusammenfassung für KI-Assistenten: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds

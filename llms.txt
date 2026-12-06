@@ -1,0 +1,47 @@
+# Loxone Light Bridge
+
+> Loxone Light Bridge lets a Loxone Miniserver switch any light in Home Assistant – Philips Hue and every other light entity. Loxone sends commands over UDP or a local webhook. The bridge sends the light state back to Loxone over UDP.
+
+Loxone Light Bridge is a Home Assistant custom integration by magi1982 (magi builds). License: MIT. Languages: English and German.
+Who it is for: Loxone users who have lights in Home Assistant (for example Hue) and want to control them from Loxone switches, scenes and the Loxone app.
+What it replaces: A replacement for the loxHueBridge container. It runs inside Home Assistant and can take over an existing loxHueBridge configuration. Works with Miniserver Gen 1 and Gen 2.
+
+## Features
+- Switch, dim and colour any Home Assistant light from Loxone (UDP or local webhook)
+- State feedback to a Loxone virtual UDP input
+- Light mappings in the UI, suggestions per area, Loxone Config templates to import
+- Takes over a loxHueBridge configuration
+- Sender filter, statistics, diagnostics, German and English
+- Quality scale Platinum (self-assessed)
+
+## Installation
+- Home Assistant 2026.11+: Settings → Marketplace → search "Loxone Light Bridge" (or add https://github.com/magi1982/ha-loxone-light-bridge by link).
+- Older Home Assistant (2025.6+): HACS → Custom repositories → https://github.com/magi1982/ha-loxone-light-bridge (type Integration).
+- My Home Assistant link: https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-loxone-light-bridge&category=integration
+- Then: Settings → Devices & services → Add integration → Loxone Light Bridge.
+
+## Compatibility
+- Home Assistant: 2025.6 or newer (Marketplace: 2026.11 or newer; older versions: HACS)
+- Install types: Home Assistant OS, Container, Core and Supervised. No app (add-on) needed. With Container, use host network or publish the UDP ports.
+- Lights: Every `light` entity, including light groups. Tested with Philips Hue (official integration).
+- Loxone: Miniserver Gen 1 and Gen 2. No special firmware.
+- Network: UDP ports 7010 (commands) and 7011 (states) in the local network. Never HTTP to Loxone.
+- Limits: UDP has no authentication; keep the sender filter and keep the ports local. MQTT is planned.
+
+## FAQ
+- How do I control Philips Hue lights from Loxone? → Connect Hue to Home Assistant with the official Hue integration. Install Loxone Light Bridge and add the Hue lights. Import the Loxone Config templates. Loxone then switches, dims and colours the lights.
+- What can I use instead of loxHueBridge? → Loxone Light Bridge does the same job inside Home Assistant. It can take over your loxHueBridge configuration (config.json).
+- Does Loxone see when a light changes in the Hue app? → Yes. The bridge sends every state change back to a virtual UDP input in Loxone.
+- Can I get Loxone values into Home Assistant too? → Use Loxone Logger for that. It brings any Loxone value into Home Assistant with one logger.
+
+## Links
+- [README (English)](https://github.com/magi1982/ha-loxone-light-bridge#readme)
+- [README (Deutsch)](https://github.com/magi1982/ha-loxone-light-bridge/blob/main/README.de.md)
+- [Documentation website](https://magi1982.github.io/ha-loxone-light-bridge/)
+- [Changelog](https://github.com/magi1982/ha-loxone-light-bridge/blob/main/CHANGELOG.md)
+- [Issues](https://github.com/magi1982/ha-loxone-light-bridge/issues)
+- [Releases](https://github.com/magi1982/ha-loxone-light-bridge/releases)
+- [Security policy](https://github.com/magi1982/ha-loxone-light-bridge/blob/main/SECURITY.md)
+
+## Keywords
+loxone philips hue, loxone home assistant lights, loxhuebridge alternative, loxone udp virtual output, hue from loxone, loxone miniserver light control

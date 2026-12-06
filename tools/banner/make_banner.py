@@ -37,7 +37,7 @@ TEXT = {
     },
 }
 DOTS = ["#22d3ee", "#ff3b8b", "#a3e635"]
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 
 def _width(text: str, size: int) -> float:
