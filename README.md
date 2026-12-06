@@ -70,8 +70,8 @@ your light changes  ──► Loxone Light Bridge ──UDP──► virtual UDP
 ### Which transport?
 | Direction | UDP | HTTP | MQTT |
 |---|---|---|---|
-| **Loxone → Home Assistant** (commands) | ✅ recommended – virtual UDP output | ✅ virtual output → local webhook | planned (0.3) |
-| **Home Assistant → Loxone** (states) | ✅ recommended – virtual UDP input | ❌ not offered | planned (0.3), with limits |
+| **Loxone → Home Assistant** (commands) | ✅ recommended – virtual UDP output | ✅ virtual output → local webhook | planned |
+| **Home Assistant → Loxone** (states) | ✅ recommended – virtual UDP input | ❌ not offered | planned, with limits |
 
 HTTP from Home Assistant to Loxone is **not offered on purpose**: every call needs a Miniserver user and password, the Miniserver handles HTTP slowly and only a few calls at a time, and it locks an address after failed logins. When you dim or turn a dial, values pile up or get lost. UDP is made for this.
 

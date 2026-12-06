@@ -70,8 +70,8 @@ Lampe ändert sich ──► Loxone Light Bridge ──UDP──► virtueller U
 ### Welcher Weg?
 | Richtung | UDP | HTTP | MQTT |
 |---|---|---|---|
-| **Loxone → Home Assistant** (Befehle) | ✅ empfohlen – virtueller UDP-Ausgang | ✅ virtueller Ausgang → lokaler Webhook | geplant (0.3) |
-| **Home Assistant → Loxone** (Zustände) | ✅ empfohlen – virtueller UDP-Eingang | ❌ nicht angeboten | geplant (0.3), mit Grenzen |
+| **Loxone → Home Assistant** (Befehle) | ✅ empfohlen – virtueller UDP-Ausgang | ✅ virtueller Ausgang → lokaler Webhook | geplant |
+| **Home Assistant → Loxone** (Zustände) | ✅ empfohlen – virtueller UDP-Eingang | ❌ nicht angeboten | geplant, mit Grenzen |
 
 HTTP von Home Assistant an Loxone gibt es **mit Absicht nicht**: Jeder Aufruf braucht einen Benutzer und ein Passwort des Miniservers. Der Miniserver verarbeitet HTTP langsam und nur wenige Aufrufe gleichzeitig. Nach Fehlversuchen sperrt er die Adresse. Beim Dimmen oder Drehen stauen sich Werte oder gehen verloren. UDP ist dafür gemacht.
 
