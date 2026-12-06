@@ -11,7 +11,7 @@ Home Assistant custom integration (`loxone_light_bridge`). Loxone switches any H
 - Ask before every push, release or before the repository goes public.
 - Every new function: check if it should be an option with a description.
 - UI: Home Assistant look, light and dark. Mockups as HTML files. New repos get an own logo (Bifrost style, `tools/brand`).
-- Bump the version in `manifest.json`, `const.py` and `pyproject.toml` together and add a `CHANGELOG.md` entry (a test checks this). Regenerate the banner (`python3 tools/banner/make_banner.py`) when the version changes.
+- Bump the version in `manifest.json`, `const.py` and `pyproject.toml` together and add a `CHANGELOG.md` entry (a test checks this). The README banner (`docs/images/banner*.png`, design E «Aurora Bento») has no version number: do not regenerate it when the version changes. Never run `tools/banner/make_banner.py` – it is the old design and overwrites the banner. Make a new banner only when the maintainer asks (design scripts live outside this repo).
 - Release (only after the maintainer agrees): Actions → Release → Run workflow on `main`. `.github/workflows/release.yaml` takes the version from `manifest.json` and the notes from `CHANGELOG.md`.
 - Decision 2026-12-06: transport per direction. Loxone → HA: UDP (default) and/or HTTP webhook. HA → Loxone: UDP only (MQTT planned). **Never HTTP to Loxone** (a test checks this).
 
@@ -23,7 +23,6 @@ ruff check . && ruff format --check .
 bandit -q -r custom_components tools -c pyproject.toml
 python3 tools/send_command.py <ha-ip> 7010 desk 50      # send a command like Loxone
 python3 tools/listen_feedback.py 7011                   # show the states that come back
-python3 tools/banner/make_banner.py                     # docs/images/banner*.png (needs rsvg-convert, Pillow)
 python3 tools/panel_demo/serve.py 8766                  # the page with example data: http://127.0.0.1:8766/?lang=de&theme=dark
 python3 tools/panel_demo/gui_check.py http://127.0.0.1:8766/   # every tab: light/dark, desktop/phone, DE/EN, overflow, buttons, JS errors
 python3 tools/panel_demo/screenshots.py                 # README screenshots (example data only)
