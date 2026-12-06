@@ -1,0 +1,229 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/banner.de.png" width="100%" alt="Loxone Light Bridge – jede Lampe in Home Assistant aus Loxone schalten">
+</p>
+
+<h1 align="center">Jede Lampe in Home Assistant aus Loxone schalten.</h1>
+
+<p align="center">
+  <a href="https://github.com/magi1982/ha-loxone-light-bridge/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-loxone-light-bridge%2Fmain%2Fcustom_components%2Floxone_light_bridge%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2025.6%2B-18A0D8?style=for-the-badge" alt="Home Assistant"></a>
+  <a href="https://github.com/magi1982/ha-loxone-light-bridge/actions/workflows/ci.yaml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-loxone-light-bridge/ci.yaml?branch=main&amp;label=CI&amp;style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-loxone-light-bridge/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?style=for-the-badge" alt="License: MIT"></a>
+</p>
+
+<p align="center">
+  <a href="README.md"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/pill-en-off.png" height="32" alt="English"></a>
+  <a href="README.de.md"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/pill-de-on.png" height="32" alt="Deutsch"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/stats-de-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/stats-de-light.png" width="100%" alt="Zahlen">
+</picture>
+
+> Stand: Home Assistant 2025.6 oder neuer · Qualitätsstufe: **Platinum** (Selbsteinschätzung, siehe [quality_scale.yaml](custom_components/loxone_light_bridge/quality_scale.yaml))
+
+Mit Loxone Light Bridge **schaltet dein Loxone Miniserver jede Lampe in Home Assistant** – Philips Hue, Zigbee (ZHA, Zigbee2MQTT), IKEA, Shelly, WLED, Matter und jede andere Lampe oder Lichtgruppe. Home Assistant sendet den Zustand der Lampe an Loxone zurück. So zeigt die Loxone-App den richtigen Zustand.
+
+Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst keinen zusätzlichen Docker-Container, keinen eigenen Hue-Schlüssel und keine zusätzliche Hardware. Home Assistant spricht schon mit deinen Lampen – die Brücke verbindet nur Loxone damit.
+
+> Die Screenshots zeigen Beispieldaten.
+
+## Das Wichtigste
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/tiles-de-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/tiles-de-light.png" width="100%" alt="Das Wichtigste">
+</picture>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-loxone-light-bridge&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/btn-install-de.png" height="48" alt="Zu Home Assistant hinzufügen"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
+</p>
+
+- **Eigene Seite in der Seitenleiste** – Übersicht mit Live-Kacheln, Lampen, Protokoll und Loxone-Anleitung. Hell und dunkel, Deutsch und Englisch, auch am Handy.
+- **Jede Lampe in Home Assistant**, nicht nur Hue. Lichtgruppen gehen auch.
+- **Schnell eingerichtet:** Vorschläge pro Raum und Übernahme deiner loxHueBridge-`config.json`.
+- **Du wählst den Weg.** UDP in beide Richtungen (empfohlen) oder HTTP (lokaler Webhook) für Befehle von Loxone.
+- **Zustand zurück an Loxone** über UDP, mit Grenze pro Lampe und ohne Echo von Änderungen, die Loxone selbst geschickt hat.
+- **Loxone-Formate eingebaut:** Ein/Aus, 0–100 %, RGB (`BBBGGGRRR`) und Tunable White (`20BBBKKKK`). RGB an einer reinen Weiss-Lampe wird zur Farbtemperatur.
+- **Vorlagen für Loxone Config:** Eine Aktion erstellt den virtuellen Ausgang und den virtuellen UDP-Eingang mit einem Befehl pro Lampe.
+- **Nur lokal.** Keine Cloud, kein Passwort für den Miniserver, Absenderfilter von Anfang an aktiv.
+
+## So funktioniert es
+```
+Loxone-Lichtkreis ──► virtueller Ausgang ──UDP/HTTP──► Loxone Light Bridge ──► light.turn_on / turn_off ──► deine Lampe
+Lampe ändert sich ──► Loxone Light Bridge ──UDP──► virtueller UDP-Eingang ──► Loxone-App zeigt den Zustand
+```
+1. In Home Assistant verbindest du den Miniserver und fügst deine Lampen hinzu. Jede Lampe bekommt einen **Loxone-Namen**, zum Beispiel `lounge_leuchte`.
+2. In Loxone Config sendet ein virtueller Ausgang den Wert des Lichtkreises mit diesem Namen.
+3. Die Brücke liest den Wert und schaltet die Lampe. Ändert sich die Lampe, sendet die Brücke den neuen Wert an einen virtuellen UDP-Eingang.
+
+### Welcher Weg?
+| Richtung | UDP | HTTP | MQTT |
+|---|---|---|---|
+| **Loxone → Home Assistant** (Befehle) | ✅ empfohlen – virtueller UDP-Ausgang | ✅ virtueller Ausgang → lokaler Webhook | geplant (0.3) |
+| **Home Assistant → Loxone** (Zustände) | ✅ empfohlen – virtueller UDP-Eingang | ❌ nicht angeboten | geplant (0.3), mit Grenzen |
+
+HTTP von Home Assistant an Loxone gibt es **mit Absicht nicht**: Jeder Aufruf braucht einen Benutzer und ein Passwort des Miniservers. Der Miniserver verarbeitet HTTP langsam und nur wenige Aufrufe gleichzeitig. Nach Fehlversuchen sperrt er die Adresse. Beim Dimmen oder Drehen stauen sich Werte oder gehen verloren. UDP ist dafür gemacht.
+
+Das MQTT-Plugin von Loxone ist auf 16 Subscriptions und 16 Publishes begrenzt und braucht einen Broker. Es ist als Option für wenige Werte geplant.
+
+## Installation
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-loxone-light-bridge&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/btn-install-de.png" height="48" alt="Zu Home Assistant hinzufügen"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
+</p>
+
+  <ul>
+    <li><b>Home Assistant 2026.11 und neuer:</b> <i>Einstellungen → Marketplace</i> → <i>Über Link hinzufügen</i> → <code>https://github.com/magi1982/ha-loxone-light-bridge</code></li>
+    <li><b>Home Assistant 2025.6 – 2026.10:</b> HACS → ⋮ → <i>Benutzerdefinierte Repositories</i> → <code>https://github.com/magi1982/ha-loxone-light-bridge</code>, Typ <i>Integration</i> → installieren → Home Assistant neu starten.</li>
+  </ul>
+  <p><b>Danach:</b> <i>Einstellungen → Geräte &amp; Dienste → Integration hinzufügen → Loxone Light Bridge</i>.</p>
+  <p>Gib die IPv4-Adresse deines Miniservers ein. Lass die anderen Felder: UDP für Befehle auf Port <code>7010</code>, Zustände an Loxone auf Port <code>7011</code>.</p>
+
+## Die Seite Light Bridge
+Nach der Einrichtung erscheint **Light Bridge** in der Seitenleiste (nur für Administratoren).
+
+| Tab | Was du dort machst |
+|---|---|
+| **Übersicht** | Zähler, die aktiven Wege und eine Live-Kachel pro Lampe: echte Farbe, letzter Wert von Loxone, Knöpfe *Ein*, *Aus* und *An Loxone senden*. |
+| **Lampen** | Suchen, nach Raum filtern, Lampen hinzufügen, ändern und löschen. **Vorschläge pro Raum** fügen viele Lampen auf einmal hinzu. **Von loxHueBridge übernehmen** liest ihre `config.json`. |
+| **Protokoll** | Die letzten 100 Meldungen: Befehle, Zustände, abgelehnte Meldungen und Tests. |
+| **Loxone** | Die drei Schritte für Loxone Config: Adressen, Befehle, Kopier-Knöpfe und die Vorlagen zum Herunterladen. |
+
+## Lampen hinzufügen
+**Auf der Seite:** *Light Bridge → Lampen → Lampe hinzufügen*, oder Vorschläge pro Raum auswählen.
+
+**In den Einstellungen:** *Einstellungen → Geräte & Dienste → Loxone Light Bridge → **Lampe hinzufügen***
+
+| Feld | Bedeutung |
+|---|---|
+| Loxone-Name | Der Name in Loxone Config, zum Beispiel `lounge_leuchte`. Buchstaben, Ziffern, `-` und `_`. Nicht `all`, `alle` oder `alles` (die schalten alle Lampen). |
+| Lampe | Jede Lampe oder Lichtgruppe in Home Assistant. |
+| Loxone-Wert | *Automatisch* erkennt das Format am Wert (1 = ein). Wähle *Farbe* für einen RGB-Kreis: Dann ist 1–100 reines Rot. *Dimmer* liest 1–100 als %. *Schalter* liest jeden Wert über 0 als ein. |
+| Übergang | Zeit für das Überblenden (Standard 0,4 s). Nur wenn die Lampe überblenden kann. |
+| Zustand an Loxone senden | Home Assistant sendet jede Änderung dieser Lampe zurück. |
+
+Ändern oder löschen kannst du eine Lampe mit ⋮ daneben.
+
+## Loxone Config einrichten
+**Am schnellsten:** Öffne *Light Bridge → Loxone* und lade die Vorlagen herunter.
+
+**Mit einer Aktion:** Erstelle die Vorlagen mit der Aktion **Vorlagen für Loxone Config erstellen** (*Entwicklerwerkzeuge → Aktionen → Loxone Light Bridge: Vorlagen für Loxone Config erstellen*, Miniserver wählen, *Als Dateien speichern* einschalten). Die Dateien liegen im Ordner `loxone_light_bridge` im Konfigurationsordner von Home Assistant:
+
+| Datei | Wofür |
+|---|---|
+| `virtual_out_udp.xml` | Virtueller Ausgang, UDP – Befehle von Loxone (empfohlen) |
+| `virtual_out_http.xml` | Virtueller Ausgang, HTTP – Befehle von Loxone über den Webhook (*Befehle über HTTP empfangen* einschalten) |
+| `virtual_in_udp.xml` | Virtueller UDP-Eingang – Zustände von Home Assistant |
+
+Kopiere die Dateien in den Vorlagen-Ordner von Loxone Config und importiere sie (*Virtuelle Ausgänge / Virtuelle Eingänge → Vordefinierte Geräte*). Prüfe den ersten Import: Loxone dokumentiert das Vorlagen-Format nicht.
+
+**Von Hand:**
+1. **Befehle (UDP):** *Virtuelle Ausgänge* → virtuellen Ausgang mit der Adresse `/dev/udp/<IP von Home Assistant>/7010` anlegen. Pro Lampe einen virtuellen Ausgang Befehl: *Befehl bei EIN* = `LB;lounge_leuchte;<v>`, *Als Digitalausgang verwenden* aus. Mit dem Ausgang des Lichtkreises verbinden (zum Beispiel `AQ1` der *Lichtsteuerung* oder dem Farbausgang).
+2. **Befehle (HTTP, optional):** virtueller Ausgang mit der Adresse `http://<IP von Home Assistant>:8123`. *Befehl bei EIN* = `/api/webhook/<Webhook-ID>?n=lounge_leuchte&v=<v>`. Die Aktion oben zeigt den ganzen Befehl mit deiner Webhook-ID. Halte die Webhook-ID geheim.
+3. **Zustände (UDP):** *Virtuelle Eingänge* → virtueller UDP-Eingang, Port `7011`, Absender = IP von Home Assistant. Pro Lampe einen virtuellen UDP-Eingang Befehl: *Befehlserkennung* = `LB;lounge_leuchte;\v`. Mit dem Status-Eingang des Kreises oder einem Status-Baustein verbinden.
+
+`LB` ist das Präfix aus der Einrichtung. Die Namen müssen in Loxone und in Home Assistant gleich sein.
+
+## Loxone-Werte
+| Loxone-Ausgang | Wert | Beispiel |
+|---|---|---|
+| Schalter | 0 / 1 | `1` = ein |
+| Dimmer | 0–100 % | `50` |
+| RGB | Blau% · 1 000 000 + Grün% · 1000 + Rot% | `100100100` = Weiss 100 %, `50000000` = Blau 50 % |
+| Tunable White | 200 000 000 + Helligkeit% · 10 000 + Kelvin | `201002700` = 100 %, 2700 K |
+
+Die Brücke sendet den Zustand im selben Format zurück. Eine Lampe mit Farbe sendet RGB, eine Weiss-Lampe sendet Tunable White, ein Dimmer sendet %. Mit *Schalter* sendet sie 0 / 1.
+
+## Optionen
+*Einstellungen → Geräte & Dienste → Loxone Light Bridge → Konfigurieren*
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| Befehle über UDP empfangen | ein | Loxone sendet mit einem virtuellen UDP-Ausgang. |
+| UDP-Port für Befehle | 7010 | Home Assistant hört auf diesem Port. |
+| Auf dieser Adresse empfangen | Automatisch | Adresse von Home Assistant, an die Loxone sendet. *Alle Netzwerkkarten* ist nicht empfohlen. |
+| Befehle über HTTP empfangen | aus | Loxone sendet an einen lokalen Webhook. |
+| Zustand der Lampen über UDP an Loxone senden | ein | Zustände gehen an einen virtuellen UDP-Eingang. |
+| UDP-Port des Miniservers | 7011 | Port des virtuellen UDP-Eingangs. |
+| Webhook: nur den Miniserver annehmen | ein | Der Webhook lehnt andere Geräte ab. |
+| Mindestabstand zwischen zwei Zuständen | 0,3 s | Höchstens eine Meldung pro Lampe in dieser Zeit. Der letzte Zustand kommt immer an. |
+| Auch Änderungen senden, die Loxone ausgelöst hat | aus | Aus: kein Echo an Loxone. Einschalten, wenn Loxone einen falschen Zustand zeigt. |
+
+Die Adresse des Miniservers oder das Präfix änderst du mit ⋮ → **Neu konfigurieren**. Deine Lampen bleiben.
+
+## Umstieg von loxHueBridge
+1. Richte in Home Assistant die offizielle **Philips-Hue**-Integration ein (falls noch nicht geschehen).
+2. Installiere Loxone Light Bridge, verbinde den Miniserver und füge deine Hue-Lampen mit **denselben Namen** wie in loxHueBridge hinzu.
+3. Stelle in Loxone Config die virtuellen Ausgänge auf Home Assistant um (UDP oder HTTP, siehe oben) und passe bei Bedarf den Port des virtuellen UDP-Eingangs an.
+4. Teste jede Lampe. Stoppe danach den loxHueBridge-Container. Lösche ihn erst, wenn alles läuft.
+
+**Schneller:** Öffne *Light Bridge → Lampen → Von loxHueBridge übernehmen* und wähle die `config.json` aus dem Ordner `data` des Containers. Die Brücke findet die Hue-Lampen über ihre Hue-ID oder ihren Namen. Prüfe die Liste und wähle dann *Übernehmen*.
+
+## Ohne Loxone testen
+```bash
+python3 tools/send_command.py <HA-IP> 7010 lounge_leuchte 201002700   # 100 %, 2700 K
+python3 tools/listen_feedback.py 7011                                # zeigt die Zustände, die zurückkommen
+```
+Die Brücke nimmt nur die Adresse des Miniservers an. Für einen Test vom PC trägst du kurz die PC-Adresse als Miniserver ein (⋮ → Neu konfigurieren).
+
+## Aktualisierung der Daten
+Die Brücke arbeitet nur mit Push. Loxone sendet bei jeder Änderung des Kreises einen Befehl. Home Assistant sendet bei jeder Änderung der Lampe einen Zustand. Nichts wird abgefragt.
+
+## Unterstützte Geräte
+Jede Entität der Domäne `light` in Home Assistant, auch Lichtgruppen. Die ersten Tests laufen mit Philips Hue (offizielle Integration). Miniserver Gen 1 und Gen 2 (UDP und HTTP brauchen keine besondere Firmware).
+
+## Anwendungsfälle
+- Hue-Lampen im Garten in einer Loxone-Lichtsteuerung, mit Stimmungen und Präsenz.
+- Zigbee-Lampen oder WLED-Streifen in Loxone-Szenen, ohne zusätzliche Loxone-Hardware.
+- Ein Loxone-Name für eine Lichtgruppe in Home Assistant: Alle Lampen schalten gleichzeitig.
+- `LB;alles;0` schaltet alle verbundenen Lampen aus (zum Beispiel mit der *Alles aus*-Funktion von Loxone).
+
+## Diagnose
+Das Gerät *Loxone Light Bridge* hat diese Diagnose-Sensoren: *Empfangene Befehle*, *Ausgeführte Befehle*, *Gesendete Zustände*, *Abgelehnte Meldungen* (Gründe als Attribute), *Letzter Befehl*, *Lampen*. *Diagnose herunterladen* und die Seite zeigen die letzten 100 Meldungen. Webhook-ID und Adressen sind entfernt.
+
+## Fehlerbehebung
+- **Nichts passiert:** Schau auf *Empfangene Befehle*. Bleibt der Wert bei 0, prüfe Adresse und Port des virtuellen Ausgangs. Steigt *Abgelehnte Meldungen*, lies den Grund: `other_sender` (falsche Miniserver-Adresse), `unknown_name` (Name nicht hinzugefügt), `other_prefix`, `bad_value`.
+- **„Port ist nicht frei“:** Wähle in den Optionen einen anderen Port und ändere ihn in Loxone Config.
+- **Loxone zeigt den alten Zustand:** Prüfe den Port des virtuellen UDP-Eingangs und die Befehlserkennung `LB;<Name>;\v`. Wenn Hue-Änderungen ohne ihre Quelle ankommen, schalte *Auch Änderungen senden, die Loxone ausgelöst hat* ein.
+- **Farben stimmen nicht:** Wähle *Farbe* für einen RGB-Kreis, *Dimmer* für einen Dimmer.
+
+## Sicherheit und Datenschutz
+- **Nur lokal.** Keine Cloud, keine Telemetrie. Die Brücke spricht nur mit Home Assistant und deinem Miniserver.
+- **Kein Passwort für Loxone.** Die Brücke meldet sich nie am Miniserver an. Zustände gehen nur über UDP.
+- **Absenderfilter.** UDP-Befehle kommen nur von der Adresse des Miniservers an. Der Webhook ist nur lokal erreichbar und nimmt standardmässig nur den Miniserver an.
+- **Strenge Prüfung der Eingaben.** Grössengrenzen, erlaubte Zeichen für Namen und Präfix, Zahlenbereiche für Werte. Nur Lampen, die du hinzugefügt hast, werden geschaltet. Nichts wird ausgeführt.
+- **Geheime Webhook-ID.** Bei der Einrichtung entsteht eine zufällige ID. Sie ist aus der Diagnose entfernt. Nur Administratoren können die Vorlagen erstellen, die sie enthalten.
+
+Details und wie du eine Sicherheitslücke meldest: [SECURITY.md](SECURITY.md).
+
+## Integration entfernen
+1. Einstellungen → Geräte & Dienste → Loxone Light Bridge → ⋮ → **Löschen**.
+2. Im Marketplace oder in HACS deinstallieren, danach Home Assistant neu starten.
+3. In Loxone Config den virtuellen Ausgang und den virtuellen UDP-Eingang löschen.
+
+## Grenzen
+- UDP hat keine Anmeldung. Lass den Absenderfilter an und öffne die Ports nicht ins Internet.
+- *Automatisch* liest `1` als „ein“, nicht als 1 %. Wähle *Dimmer*, wenn du 1 % brauchst.
+- Reines Rot an einem RGB-Kreis hat keine führenden Ziffern (`100`). Wähle *Farbe* für RGB-Kreise.
+- Die Vorlagen für Loxone Config folgen dem Format exportierter Loxone-Vorlagen. Prüfe den ersten Import.
+- Das Dateiformat von loxHueBridge ist nicht dokumentiert. Die Übernahme findet die üblichen Felder. Prüfe die Liste vor der Übernahme.
+- MQTT, Sensoren und Taster an Loxone sind für 0.3 geplant.
+
+## Dank
+Inspiriert von [loxHueBridge](https://github.com/bausi2k/loxhuebridge) von bausi2k. Es ist kein Code übernommen. Die Loxone-Wertformate sind dieselben wie im [Loxone Logger](https://github.com/magi1982/ha-loxone-logger). Loxone ist eine Marke der Loxone Electronics GmbH. Philips Hue ist eine Marke von Signify. Dieses Projekt steht mit keiner der beiden Firmen in Verbindung.
+
+<!-- magi-builds-more:start:de -->
+## Mehr von magi builds
+
+<p>
+  <a href="https://github.com/magi1982/ha-family-planer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-fp-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-fp-de-light.png" width="49%" alt="Family Planer"></picture></a>
+  <a href="https://github.com/magi1982/ha-family-lists"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-fl-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-fl-de-light.png" width="49%" alt="Family Lists"></picture></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-ll-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-ll-de-light.png" width="49%" alt="Loxone Logger"></picture></a>
+  <a href="https://github.com/magi1982/ha-bifrost"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-bf-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-bf-de-light.png" width="49%" alt="Bifrost"></picture></a>
+  <a href="https://github.com/magi1982/ha-worldmap"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-wm-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/more-wm-de-light.png" width="49%" alt="Worldmap"></picture></a>
+</p>
+<!-- magi-builds-more:end:de -->
