@@ -1,0 +1,35 @@
+# Loxone Light Bridge – working notes for Claude
+
+Home Assistant custom integration (`loxone_light_bridge`). Loxone switches any Home Assistant light (commands over UDP or a local webhook); the bridge sends the light state back to a Loxone virtual UDP input. Replaces loxHueBridge-style containers.
+
+## Working rules (from the maintainer)
+- Answer in **German**. Changelog and release notes in English; README in English **and** German.
+- Ideas go to `NEXT.md` first; write code only after the maintainer says "mach es".
+- Simple language (ASD-STE100) for answers, UI texts, README and changelog: short sentences, active voice, imperative for instructions.
+- Every update: security check (input validation, permissions, no secrets, bandit), tests for new logic, all tests green, then show a checklist (Security, Tests, Privacy, Best practices, Docs).
+- **Privacy:** never put real names, family data, addresses, room names of the maintainer's house or real Loxone lines into code, tests, docs or commits – use example data. Private context belongs in `CLAUDE.local.md` (git-ignored).
+- Ask before every push, release or before the repository goes public.
+- Every new function: check if it should be an option with a description.
+- UI: Home Assistant look, light and dark. Mockups as HTML files. New repos get an own logo (Bifrost style, `tools/brand`).
+- Bump the version in `manifest.json`, `const.py` and `pyproject.toml` together and add a `CHANGELOG.md` entry (a test checks this). Regenerate the banner (`python3 tools/banner/make_banner.py`) when the version changes.
+- Release (only after the maintainer agrees): Actions → Release → Run workflow on `main`. `.github/workflows/release.yaml` takes the version from `manifest.json` and the notes from `CHANGELOG.md`.
+- Decision 2026-12-06: transport per direction. Loxone → HA: UDP (default) and/or HTTP webhook. HA → Loxone: UDP only (MQTT planned). **Never HTTP to Loxone** (a test checks this).
+
+## Commands
+```bash
+pytest -q                                   # pure logic + repo checks
+pytest -q tests tests_ha                    # with pytest-homeassistant-custom-component (CI job "ha")
+ruff check . && ruff format --check .
+bandit -q -r custom_components tools -c pyproject.toml
+python3 tools/send_command.py <ha-ip> 7010 desk 50      # send a command like Loxone
+python3 tools/listen_feedback.py 7011                   # show the states that come back
+python3 tools/banner/make_banner.py                     # docs/images/banner*.png (needs rsvg-convert, Pillow)
+```
+
+## Architecture (custom_components/loxone_light_bridge)
+- `logic/` – pure Python, no Home Assistant imports, fully tested:
+  `codec.py` (Loxone value ↔ light command / state, RGB ↔ Kelvin), `protocol.py` (UDP lines, webhook, throttle, feedback line),
+  `templates.py` (Loxone Config XML), `net.py` (receiver address, from Loxone Logger).
+- `bridge.py` – UDP receiver (sender filter), webhook, light actions with own contexts, state listener, throttled UDP feedback, stats.
+- `config_flow.py` – setup (Miniserver, prefix, transport), reconfigure, options, light mappings as config subentries (`light`).
+- `__init__.py` – entry setup, action `export_loxone_templates` (admin only). `sensor.py` – diagnostic sensors. `diagnostics.py`.

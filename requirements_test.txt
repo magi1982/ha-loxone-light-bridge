@@ -1,0 +1,3 @@
+# Tools for the tests that run inside Home Assistant (CI job "ha"). The integration itself needs nothing.
+pytest-homeassistant-custom-component
+pytest-cov

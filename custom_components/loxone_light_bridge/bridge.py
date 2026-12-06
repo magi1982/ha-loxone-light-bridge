@@ -1,0 +1,348 @@
+"""The running bridge: receive Loxone commands (UDP / webhook), switch Home Assistant lights, send states back (UDP)."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from collections import Counter, deque
+from dataclasses import dataclass
+from typing import Any
+
+from aiohttp import web
+from homeassistant.components import webhook
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import Context, Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+
+from .const import (
+    CONF_MINISERVER,
+    CONF_PREFIX,
+    CONF_WEBHOOK_ID,
+    DEFAULT_PREFIX,
+    DEFAULT_TRANSITION,
+    DEFAULTS,
+    DOMAIN,
+    LAST_MESSAGES,
+    MAP_ENTITY,
+    MAP_FEEDBACK,
+    MAP_KIND,
+    MAP_NAME,
+    MAP_TRANSITION,
+    OPT_FEEDBACK_INTERVAL,
+    OPT_FEEDBACK_OWN,
+    OPT_FEEDBACK_PORT,
+    OPT_FEEDBACK_UDP,
+    OPT_HTTP_ONLY_MINISERVER,
+    OPT_LISTEN,
+    OPT_RECEIVE_HTTP,
+    OPT_RECEIVE_PORT,
+    OPT_RECEIVE_UDP,
+    OWN_CONTEXTS,
+    SIGNAL_STATS,
+    SUBENTRY_LIGHT,
+)
+from .logic import codec, protocol
+from .logic.protocol import Message, Rejected
+from .netinfo import async_resolve
+
+LOG = logging.getLogger(__package__)
+
+VIA_UDP = "udp"
+VIA_HTTP = "http"
+R_SENDER = "other_sender"
+R_UNKNOWN = "unknown_name"
+R_MISSING = "missing_light"
+
+
+@dataclass(frozen=True)
+class Mapping:
+    name: str
+    entity_id: str
+    kind: str
+    transition: float
+    feedback: bool
+
+    @classmethod
+    def from_data(cls, data: Any) -> Mapping | None:
+        name = protocol.check_name(data.get(MAP_NAME))
+        entity_id = str(data.get(MAP_ENTITY) or "")
+        if name is None or not entity_id.startswith("light."):
+            return None
+        kind = str(data.get(MAP_KIND) or codec.KIND_AUTO)
+        try:
+            transition = max(0.0, min(float(data.get(MAP_TRANSITION, DEFAULT_TRANSITION)), 60.0))
+        except (TypeError, ValueError):
+            transition = DEFAULT_TRANSITION
+        return cls(name, entity_id, kind if kind in codec.KINDS else codec.KIND_AUTO, transition, bool(data.get(MAP_FEEDBACK, True)))
+
+
+class Stats:
+    def __init__(self) -> None:
+        self.received = 0
+        self.applied = 0
+        self.feedback = 0
+        self.rejected: Counter[str] = Counter()
+        self.last: deque[dict[str, Any]] = deque(maxlen=LAST_MESSAGES)
+        self.last_command: str | None = None
+
+    def note(self, via: str, status: str, text: str) -> None:
+        self.last.append({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "via": via, "status": status, "text": text[:80]})
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "received": self.received,
+            "applied": self.applied,
+            "feedback_sent": self.feedback,
+            "rejected": dict(self.rejected),
+            "last_command": self.last_command,
+            "last_messages": list(self.last),
+        }
+
+
+class _Receiver(asyncio.DatagramProtocol):
+    def __init__(self, bridge: Bridge) -> None:
+        self.bridge = bridge
+
+    def datagram_received(self, data: bytes, addr: tuple[str | Any, int]) -> None:
+        self.bridge.handle_datagram(data, str(addr[0]))
+
+    def error_received(self, exc: Exception) -> None:
+        LOG.debug("UDP receive error: %s", exc)
+
+
+class Bridge:
+    """One bridge per Miniserver (config entry)."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self.opts: dict[str, Any] = {**DEFAULTS, **entry.options}
+        self.miniserver = str(entry.data[CONF_MINISERVER])
+        self.prefix = str(entry.data.get(CONF_PREFIX) or DEFAULT_PREFIX)
+        self.webhook_id = str(entry.data[CONF_WEBHOOK_ID])
+        self.stats = Stats()
+        self.mappings: dict[str, Mapping] = {}
+        self.by_entity: dict[str, list[Mapping]] = {}
+        self.listen_host: str | None = None
+        self._receiver: asyncio.DatagramTransport | None = None
+        self._sender: asyncio.DatagramTransport | None = None
+        self._webhook = False
+        self._own: deque[str] = deque(maxlen=OWN_CONTEXTS)
+        self.throttle = protocol.Throttle(float(self.opts[OPT_FEEDBACK_INTERVAL]))
+        self._timers: dict[str, Any] = {}
+        self.load_mappings()
+
+    # ---------- mappings
+
+    def load_mappings(self) -> None:
+        self.mappings = {}
+        for sub in self.entry.subentries.values():
+            if sub.subentry_type != SUBENTRY_LIGHT:
+                continue
+            mapping = Mapping.from_data(sub.data)
+            if mapping is None:
+                LOG.warning("Skipping an invalid light mapping: %s", sub.title)
+                continue
+            self.mappings[mapping.name] = mapping
+        self.by_entity = {}
+        for mapping in self.mappings.values():
+            self.by_entity.setdefault(mapping.entity_id, []).append(mapping)
+
+    # ---------- life cycle
+
+    async def async_start(self) -> None:
+        loop = asyncio.get_running_loop()
+        if self.opts[OPT_RECEIVE_UDP]:
+            host = await async_resolve(self.hass, str(self.opts[OPT_LISTEN]))
+            if host is None:
+                raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="no_address")
+            port = int(self.opts[OPT_RECEIVE_PORT])
+            try:
+                self._receiver, _ = await loop.create_datagram_endpoint(lambda: _Receiver(self), local_addr=(host, port))
+            except OSError as err:
+                raise ConfigEntryNotReady(
+                    translation_domain=DOMAIN,
+                    translation_key="port_busy",
+                    translation_placeholders={"port": str(port), "host": host, "error": str(err)},
+                ) from err
+            self.listen_host = host
+        if self.opts[OPT_FEEDBACK_UDP]:
+            try:
+                self._sender, _ = await loop.create_datagram_endpoint(
+                    asyncio.DatagramProtocol, remote_addr=(self.miniserver, int(self.opts[OPT_FEEDBACK_PORT]))
+                )
+            except OSError as err:
+                await self.async_stop()
+                raise ConfigEntryNotReady(
+                    translation_domain=DOMAIN,
+                    translation_key="feedback_failed",
+                    translation_placeholders={"host": self.miniserver, "error": str(err)},
+                ) from err
+            entities = [eid for eid, maps in self.by_entity.items() if any(m.feedback for m in maps)]
+            if entities:
+                self.entry.async_on_unload(async_track_state_change_event(self.hass, entities, self._state_changed))
+        if self.opts[OPT_RECEIVE_HTTP]:
+            webhook.async_register(
+                self.hass,
+                DOMAIN,
+                "Loxone Light Bridge",
+                self.webhook_id,
+                self._handle_webhook,
+                local_only=True,
+                allowed_methods=["GET", "POST"],
+            )
+            self._webhook = True
+
+    async def async_stop(self) -> None:
+        if self._webhook:
+            webhook.async_unregister(self.hass, self.webhook_id)
+            self._webhook = False
+        for cancel in self._timers.values():
+            cancel()
+        self._timers.clear()
+        for transport in (self._receiver, self._sender):
+            if transport is not None:
+                transport.close()
+        self._receiver = self._sender = None
+
+    @callback
+    def publish_stats(self, _now: Any = None) -> None:
+        async_dispatcher_send(self.hass, SIGNAL_STATS.format(self.entry.entry_id))
+
+    # ---------- Loxone → Home Assistant
+
+    @callback
+    def handle_datagram(self, data: bytes, sender: str) -> None:
+        if sender != self.miniserver:
+            self._reject(VIA_UDP, R_SENDER, sender)
+            return
+        for item in protocol.parse_datagram(data, self.prefix):
+            self._handle_item(item, VIA_UDP)
+
+    async def _handle_webhook(self, hass: HomeAssistant, webhook_id: str, request: web.Request) -> web.Response:
+        remote = str(request.remote or "")
+        if self.opts[OPT_HTTP_ONLY_MINISERVER] and remote != self.miniserver:
+            self._reject(VIA_HTTP, R_SENDER, remote)
+            return web.Response(status=403, text="forbidden")
+        body = b""
+        if request.method == "POST":
+            if (request.content_length or 0) > protocol.MAX_BODY:
+                self._reject(VIA_HTTP, protocol.R_TOO_BIG, f"{request.content_length} bytes")
+                return web.Response(status=413, text="too big")
+            body = await request.content.read(protocol.MAX_BODY + 1)
+        items = protocol.parse_webhook(request.query, body)
+        ok = True
+        for item in items:
+            ok = self._handle_item(item, VIA_HTTP) and ok
+        return web.Response(status=200 if ok else 400, text="ok" if ok else "rejected")
+
+    def _reject(self, via: str, reason: str, text: str) -> None:
+        self.stats.rejected[reason] += 1
+        self.stats.note(via, reason, text)
+        LOG.debug("Rejected (%s, %s): %s", via, reason, text)
+
+    @callback
+    def _handle_item(self, item: Message | Rejected, via: str) -> bool:
+        if isinstance(item, Rejected):
+            self._reject(via, item.reason, item.text)
+            return False
+        self.stats.received += 1
+        try:
+            number = codec.to_number(item.raw)
+        except codec.BadValueError:
+            self._reject(via, protocol.R_VALUE, f"{item.name};{item.raw}")
+            return False
+        if item.name in protocol.ALL_NAMES:
+            targets = list(self.mappings.values())
+        elif item.name in self.mappings:
+            targets = [self.mappings[item.name]]
+        else:
+            self._reject(via, R_UNKNOWN, item.name)
+            return False
+        done = False
+        for mapping in targets:
+            done = self._apply(mapping, number, via) or done
+        return done
+
+    def _apply(self, mapping: Mapping, number: float, via: str) -> bool:
+        state = self.hass.states.get(mapping.entity_id)
+        if state is None:
+            self._reject(via, R_MISSING, mapping.entity_id)
+            return False
+        try:
+            value = codec.decode(number, mapping.kind)
+        except codec.BadValueError:
+            self._reject(via, protocol.R_VALUE, f"{mapping.name};{number:g}")
+            return False
+        command = codec.plan(value, codec.Caps.from_attributes(dict(state.attributes)), mapping.transition)
+        context = Context()
+        self._own.append(context.id)
+        self.hass.async_create_task(
+            self.hass.services.async_call(
+                "light",
+                command.service,
+                {"entity_id": mapping.entity_id, **{k: list(v) if isinstance(v, tuple) else v for k, v in command.data.items()}},
+                blocking=False,
+                context=context,
+            )
+        )
+        self.stats.applied += 1
+        self.stats.last_command = f"{mapping.name} → {command.service}"
+        self.stats.note(via, "ok", f"{mapping.name};{number:g}")
+        return True
+
+    # ---------- Home Assistant → Loxone
+
+    @callback
+    def _state_changed(self, event: Event[EventStateChangedData]) -> None:
+        new = event.data["new_state"]
+        if new is None:
+            return
+        ctx = new.context
+        own = ctx.id in self._own or (ctx.parent_id is not None and ctx.parent_id in self._own)
+        if own and not self.opts[OPT_FEEDBACK_OWN]:
+            return
+        for mapping in self.by_entity.get(new.entity_id, []):
+            if not mapping.feedback:
+                continue
+            value = codec.encode_state(new.state, dict(new.attributes), mapping.kind)
+            if value is None:
+                continue
+            delay = self.throttle.offer(mapping.name, value, time.monotonic())
+            if delay is None:
+                continue
+            if delay <= 0:
+                self._send(mapping.name)
+            else:
+                self._timers[mapping.name] = async_call_later(self.hass, delay, callback(lambda _now, n=mapping.name: self._timer_send(n)))
+
+    @callback
+    def _timer_send(self, name: str) -> None:
+        self._timers.pop(name, None)
+        self._send(name)
+
+    def _send(self, name: str) -> None:
+        value = self.throttle.take(name, time.monotonic())
+        if value is None or self._sender is None:
+            return
+        self._sender.sendto(protocol.feedback_line(self.prefix, name, value))
+        self.stats.feedback += 1
+        self.stats.note("feedback", "sent", f"{name};{value}")
+
+    # ---------- diagnostics
+
+    def diagnostics(self) -> dict[str, Any]:
+        return {
+            "receive_udp": bool(self.opts[OPT_RECEIVE_UDP]),
+            "receive_http": bool(self.opts[OPT_RECEIVE_HTTP]),
+            "feedback_udp": bool(self.opts[OPT_FEEDBACK_UDP]),
+            "listening": self._receiver is not None,
+            "mappings": [
+                {"name": m.name, "entity_id": m.entity_id, "kind": m.kind, "transition": m.transition, "feedback": m.feedback}
+                for m in self.mappings.values()
+            ],
+            "stats": self.stats.as_dict(),
+        }

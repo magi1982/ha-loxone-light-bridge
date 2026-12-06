@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "sensor": {
+      "received": { "default": "mdi:download-network" },
+      "applied": { "default": "mdi:lightbulb-on-outline" },
+      "feedback_sent": { "default": "mdi:upload-network" },
+      "rejected": { "default": "mdi:close-network" },
+      "last_command": { "default": "mdi:text-box-outline" },
+      "mappings": { "default": "mdi:link-variant" }
+    }
+  },
+  "services": {
+    "export_loxone_templates": { "service": "mdi:file-export-outline" }
+  }
+}

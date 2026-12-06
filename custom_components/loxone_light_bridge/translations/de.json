@@ -1,0 +1,212 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Loxone Miniserver verbinden",
+        "description": "Loxone sendet Lichtbefehle an Home Assistant. Home Assistant sendet den Zustand der Lampen zurück. Empfohlen: UDP in beide Richtungen. HTTP gibt es nur für Befehle von Loxone. Nach der Einrichtung fügst du deine Lampen mit „Lampe hinzufügen“ hinzu.",
+        "data": {
+          "miniserver": "Adresse des Miniservers",
+          "prefix": "Präfix",
+          "receive_udp": "Befehle über UDP empfangen",
+          "receive_port": "UDP-Port für Befehle",
+          "listen_address": "Auf dieser Adresse empfangen",
+          "receive_http": "Befehle über HTTP empfangen (Webhook)",
+          "feedback_udp": "Zustand der Lampen über UDP an Loxone senden",
+          "feedback_port": "UDP-Port des Miniservers"
+        },
+        "data_description": {
+          "miniserver": "IPv4-Adresse des Miniservers. Die Brücke nimmt Befehle nur von dieser Adresse an und sendet den Zustand nur an diese Adresse.",
+          "prefix": "Erster Teil jeder Meldung, zum Beispiel LB. Nur Buchstaben, Ziffern, - und _.",
+          "receive_udp": "Empfohlen. Loxone sendet mit einem virtuellen UDP-Ausgang. Schnell, ohne Passwort.",
+          "receive_port": "Home Assistant hört auf diesem Port. Trage denselben Port im virtuellen UDP-Ausgang in Loxone Config ein.",
+          "listen_address": "Adresse von Home Assistant, an die Loxone sendet. Automatisch nimmt die Hauptadresse.",
+          "receive_http": "Loxone sendet mit einem virtuellen Ausgang (HTTP) an einen lokalen Webhook. Der Webhook funktioniert nur im lokalen Netz.",
+          "feedback_udp": "Empfohlen. Home Assistant sendet jede Änderung an einen virtuellen UDP-Eingang. HTTP an Loxone gibt es nicht: Es braucht ein Passwort und ist langsam.",
+          "feedback_port": "Port des virtuellen UDP-Eingangs in Loxone Config."
+        }
+      },
+      "reconfigure": {
+        "title": "Miniserver ändern",
+        "description": "Deine Lampen bleiben. Ändere die Adresse auch in Loxone Config.",
+        "data": {
+          "miniserver": "Adresse des Miniservers",
+          "prefix": "Präfix"
+        },
+        "data_description": {
+          "miniserver": "IPv4-Adresse des Miniservers.",
+          "prefix": "Erster Teil jeder Meldung. Ändere ihn auch in Loxone Config."
+        }
+      }
+    },
+    "error": {
+      "bad_miniserver": "Gib eine gültige IPv4-Adresse ein, zum Beispiel 192.168.1.77.",
+      "bad_prefix": "Nimm 1 bis 10 Buchstaben, Ziffern, - oder _.",
+      "no_receiver": "Wähle mindestens einen Weg für Befehle: UDP oder HTTP.",
+      "bad_listen": "Wähle eine Adresse aus der Liste.",
+      "no_address": "Home Assistant hat keine nutzbare IPv4-Adresse. Wähle eine Adresse.",
+      "reserved_port": "Loxone nutzt diesen Port. Wähle einen anderen Port.",
+      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port."
+    },
+    "abort": {
+      "already_configured": "Dieser Miniserver ist schon verbunden.",
+      "reconfigure_successful": "Der Miniserver ist geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen der Loxone Light Bridge",
+        "data": {
+          "receive_udp": "Befehle über UDP empfangen",
+          "receive_port": "UDP-Port für Befehle",
+          "listen_address": "Auf dieser Adresse empfangen",
+          "receive_http": "Befehle über HTTP empfangen (Webhook)",
+          "feedback_udp": "Zustand der Lampen über UDP an Loxone senden",
+          "feedback_port": "UDP-Port des Miniservers",
+          "http_only_miniserver": "Webhook: nur den Miniserver annehmen",
+          "feedback_interval": "Mindestabstand zwischen zwei Zuständen",
+          "feedback_own": "Auch Änderungen senden, die Loxone ausgelöst hat"
+        },
+        "data_description": {
+          "receive_udp": "Empfohlen. Loxone sendet mit einem virtuellen UDP-Ausgang.",
+          "receive_port": "Home Assistant hört auf diesem Port.",
+          "listen_address": "Adresse von Home Assistant, an die Loxone sendet. Alle Netzwerkkarten ist nicht empfohlen.",
+          "receive_http": "Loxone sendet mit einem virtuellen Ausgang (HTTP) an einen lokalen Webhook.",
+          "feedback_udp": "Home Assistant sendet jede Änderung einer Lampe an einen virtuellen UDP-Eingang.",
+          "feedback_port": "Port des virtuellen UDP-Eingangs in Loxone Config.",
+          "http_only_miniserver": "Empfohlen. Der Webhook lehnt Aufrufe von anderen Geräten im Netz ab.",
+          "feedback_interval": "Höchstens eine Meldung pro Lampe in dieser Zeit. Der letzte Zustand kommt immer an. 0 = ohne Grenze.",
+          "feedback_own": "Aus: Eine Änderung, die Loxone geschickt hat, geht nicht zurück. Loxone kennt sie schon. Schalte es ein, wenn Loxone einen falschen Zustand zeigt."
+        }
+      }
+    },
+    "error": {
+      "no_receiver": "Wähle mindestens einen Weg für Befehle: UDP oder HTTP.",
+      "bad_listen": "Wähle eine Adresse aus der Liste.",
+      "no_address": "Home Assistant hat keine nutzbare IPv4-Adresse. Wähle eine Adresse.",
+      "reserved_port": "Loxone nutzt diesen Port. Wähle einen anderen Port.",
+      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port."
+    }
+  },
+  "config_subentries": {
+    "light": {
+      "initiate_flow": {
+        "user": "Lampe hinzufügen",
+        "reconfigure": "Lampe ändern"
+      },
+      "entry_type": "Lampe",
+      "step": {
+        "user": {
+          "title": "Lampe hinzufügen",
+          "description": "Verbinde einen Loxone-Namen mit einer Lampe in Home Assistant. Nimm denselben Namen in Loxone Config.",
+          "data": {
+            "name": "Loxone-Name",
+            "entity_id": "Lampe",
+            "kind": "Loxone-Wert",
+            "transition": "Übergang",
+            "feedback": "Zustand an Loxone senden"
+          },
+          "data_description": {
+            "name": "Zum Beispiel kueche_insel. Nur Buchstaben, Ziffern, - und _. Nicht all, alle oder alles.",
+            "entity_id": "Jede Lampe oder Lichtgruppe in Home Assistant: Hue, Zigbee, Shelly, WLED, Matter und mehr.",
+            "kind": "Automatisch erkennt das Format am Wert. Wähle Farbe für einen RGB-Kreis: Dann ist 1 bis 100 Rot.",
+            "transition": "Zeit für das Überblenden zum neuen Wert. Nur wenn die Lampe überblenden kann.",
+            "feedback": "Home Assistant sendet jede Änderung dieser Lampe an Loxone."
+          }
+        },
+        "reconfigure": {
+          "title": "Lampe ändern",
+          "description": "Wenn du den Namen änderst, ändere ihn auch in Loxone Config.",
+          "data": {
+            "name": "Loxone-Name",
+            "entity_id": "Lampe",
+            "kind": "Loxone-Wert",
+            "transition": "Übergang",
+            "feedback": "Zustand an Loxone senden"
+          },
+          "data_description": {
+            "name": "Zum Beispiel kueche_insel. Nur Buchstaben, Ziffern, - und _.",
+            "entity_id": "Jede Lampe oder Lichtgruppe in Home Assistant.",
+            "kind": "Automatisch erkennt das Format am Wert. Wähle Farbe für einen RGB-Kreis: Dann ist 1 bis 100 Rot.",
+            "transition": "Zeit für das Überblenden zum neuen Wert. Nur wenn die Lampe überblenden kann.",
+            "feedback": "Home Assistant sendet jede Änderung dieser Lampe an Loxone."
+          }
+        }
+      },
+      "error": {
+        "bad_name": "Nimm 1 bis 40 Buchstaben, Ziffern, - oder _. Keine Leerzeichen, keine Umlaute.",
+        "reserved_name": "Dieser Name schaltet alle Lampen. Wähle einen anderen Namen.",
+        "name_taken": "Dieser Name ist schon vergeben.",
+        "bad_entity": "Wähle eine Lampe."
+      },
+      "abort": {
+        "reconfigure_successful": "Die Lampe ist geändert."
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "auto": "Automatisch (0/1, 0 bis 100 %, RGB, Tunable White)",
+        "switch": "Schalter (jeder Wert über 0 ist ein)",
+        "dimmer": "Dimmer (1 bis 100 %)",
+        "color": "Farbe (RGB- oder Tunable-White-Kreis)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "received": {
+        "name": "Empfangene Befehle"
+      },
+      "applied": {
+        "name": "Ausgeführte Befehle"
+      },
+      "feedback_sent": {
+        "name": "Gesendete Zustände"
+      },
+      "rejected": {
+        "name": "Abgelehnte Meldungen"
+      },
+      "last_command": {
+        "name": "Letzter Befehl"
+      },
+      "mappings": {
+        "name": "Lampen"
+      }
+    }
+  },
+  "exceptions": {
+    "no_address": {
+      "message": "Home Assistant hat keine nutzbare IPv4-Adresse für den Empfang."
+    },
+    "port_busy": {
+      "message": "UDP-Port {port} auf {host} ist nicht frei: {error}"
+    },
+    "feedback_failed": {
+      "message": "Senden an den Miniserver {host} geht nicht: {error}"
+    },
+    "entry_not_loaded": {
+      "message": "Wähle eine geladene Loxone Light Bridge."
+    },
+    "no_url": {
+      "message": "Home Assistant hat keine lokale Adresse. Stelle sie unter Einstellungen → System → Netzwerk ein."
+    }
+  },
+  "services": {
+    "export_loxone_templates": {
+      "name": "Vorlagen für Loxone Config erstellen",
+      "description": "Erstellt die Vorlagen für Loxone Config: virtueller Ausgang (HTTP und UDP) und virtueller UDP-Eingang, mit einem Befehl pro Lampe. Nur Administratoren können das nutzen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Die Brücke für den Export."
+        },
+        "save_files": {
+          "name": "Als Dateien speichern",
+          "description": "Speichert die Dateien zusätzlich im Ordner loxone_light_bridge im Konfigurationsordner von Home Assistant."
+        }
+      }
+    }
+  }
+}

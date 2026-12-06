@@ -1,0 +1,11 @@
+export_loxone_templates:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: loxone_light_bridge
+    save_files:
+      default: false
+      selector:
+        boolean:
