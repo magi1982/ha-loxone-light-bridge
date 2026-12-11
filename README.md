@@ -146,6 +146,25 @@ Copy the files to the template folder of Loxone Config and import them (*Virtual
 
 The bridge sends the state back in the same format. A light that shows a colour sends RGB, a white light sends tunable white, a dimmer sends %. With *Switch*, it sends 0 / 1.
 
+## Effects (Hue)
+Use Hue effects such as candle, fire or sparkle in your Loxone moods. Give each light up to three circuits in the lighting controller:
+
+| Circuit | Type | Command | Value |
+|---|---|---|---|
+| Colour and brightness | RGB or tunable white | `LB;<name>;<v.0>` | as before |
+| Effect | Dimmer | `LB;<name>#fx;<v.0>` | effect number, 0 = no effect |
+| Speed | Dimmer | `LB;<name>#tempo;<v.0>` | 0 = standard speed, 1–100 = slow to fast |
+
+Default effect numbers: 10 sparkle · 20 glisten · 30 candle · 40 fire · 50 opal · 60 prism · 70 underwater · 80 cosmos · 90 sunbeam · 100 enchant. A value between two numbers takes the nearest one. Change the table in the options.
+
+- A mood sends all three values at the same time. The bridge collects them for a short time (option *Collect time for effects*, 0.2 s) and sends **one** command. The order of the values does not matter.
+- Hue lights: the bridge sends effect, colour and speed with the connection of the Home Assistant Hue integration (CLIP API v2, `effects_v2`). It needs no own key. The Hue integration itself can set only the effect name.
+- A Hue zone or room: every light of the zone gets the effect. A light that cannot do the effect gets only colour and brightness.
+- Other lights: the bridge sets colour and brightness and then the effect name from the effect list of the light. No colour or speed for the effect.
+- Effect 0: the light shows the normal colour again. Value 0 on the colour circuit switches the light off, also with an effect.
+- Some effects use their own colours on some lights. Test your moods.
+- Tip: write the effect table into the note text of the lighting controller in Loxone Config.
+
 ## Options
 *Settings → Devices & services → Loxone Light Bridge → Configure*
 
@@ -160,6 +179,8 @@ The bridge sends the state back in the same format. A light that shows a colour 
 | Webhook: accept only the Miniserver | on | The webhook refuses other devices. |
 | Minimum time between two states | 0.3 s | At most one message per light in this time. The last state is always sent. |
 | Also send changes that Loxone caused | off | Off: no echo to Loxone. Turn on if Loxone shows a wrong state. |
+| Effect table | 10:sparkle … 100:enchant | Effect number from Loxone → effect name. See *Effects*. |
+| Collect time for effects | 0.2 s | Waits for colour, effect and speed of one light, then sends one command. |
 
 Change the Miniserver address or the prefix with ⋮ → **Reconfigure**. Your lights stay.
 

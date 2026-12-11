@@ -26,6 +26,11 @@
 - Repairs: "Miniserver sends from another address", "light missing".
 - Quality scale (Platinum like Loxone Logger): coverage ≥ 95 %, config flow 100 %, `mypy --strict`, `quality_scale.yaml`.
 
+## 0.4.0 – built (2026-12-11): effects with colour and speed
+- `<name>#fx` / `<name>#tempo`, collect window, Hue CLIP v2 `effects_v2` through the connection of the Hue integration, fallback to the effect name.
+- Test at the maintainer's house: candle/fire with own colour, speed, zone with lights that cannot do effects, mood change (order of values), effect 0.
+- Ideas: show effect and speed in the panel tile; Loxone templates with `#fx` / `#tempo` commands; effect list per light in the Lights tab.
+
 ## Open questions
 - Verify the Loxone template XML format with a real import.
 - Does the MQTT plugin limit messages per day (forum reports, not official)?

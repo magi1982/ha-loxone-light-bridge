@@ -2,6 +2,7 @@
 
 Loxone → bridge
 - UDP (virtual UDP output):  ``<prefix>;<name>;<value>``  e.g. ``LB;kitchen_island;100100100``
+  Effect and speed: ``<prefix>;<name>#fx;<value>`` and ``<prefix>;<name>#tempo;<value>`` (logic/effects.py).
   One datagram can hold several lines.
 - HTTP (virtual output → Home Assistant webhook):  ``…/api/webhook/<id>?n=<name>&v=<value>``
   or a POST body ``<name>;<value>``.
@@ -22,6 +23,8 @@ MAX_LINES = 32
 MAX_BODY = 1024  # bytes of a webhook POST
 
 NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
+# A message name may carry a channel: ``desk#fx`` (effect) or ``desk#tempo`` (speed), see logic/effects.py
+MESSAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}(?:#(?:fx|effect|tempo|speed))?$", re.IGNORECASE)
 PREFIX_RE = re.compile(r"^[A-Za-z0-9_\-]{1,10}$")
 ALL_NAMES = frozenset({"all", "alle", "alles"})  # reserved: switch every mapped light
 
@@ -51,6 +54,12 @@ def check_name(name: Any) -> str | None:
     return text.lower() if NAME_RE.match(text) else None
 
 
+def check_message_name(name: Any) -> str | None:
+    """Like check_name, but also accepts a channel suffix (``#fx``, ``#tempo``)."""
+    text = str(name or "").strip()
+    return text.lower() if MESSAGE_NAME_RE.match(text) else None
+
+
 def _short(text: str) -> str:
     text = "".join(ch if ch.isprintable() else "?" for ch in text)
     return text[:80]
@@ -76,7 +85,7 @@ def parse_line(line: str, prefix: str) -> Message | Rejected:
         return Rejected(R_FORMAT, _short(line))
     if parts[0].lower() != prefix.lower():
         return Rejected(R_PREFIX, _short(line))
-    name = check_name(parts[1])
+    name = check_message_name(parts[1])
     if name is None:
         return Rejected(R_NAME, _short(line))
     if not parts[2] or len(parts[2]) > 16:
@@ -89,7 +98,7 @@ def parse_webhook(query: Mapping[str, str], body: bytes = b"") -> list[Message |
     name = query.get("n", query.get("name"))
     value = query.get("v", query.get("value"))
     if name is not None or value is not None:
-        clean = check_name(name)
+        clean = check_message_name(name)
         if clean is None:
             return [Rejected(R_NAME, _short(str(name)))]
         if not value or len(str(value)) > 16:
@@ -106,7 +115,7 @@ def parse_webhook(query: Mapping[str, str], body: bytes = b"") -> list[Message |
         if len(parts) != 2:
             out.append(Rejected(R_FORMAT, _short(line)))
             continue
-        clean = check_name(parts[0])
+        clean = check_message_name(parts[0])
         if clean is None:
             out.append(Rejected(R_NAME, _short(line)))
         elif not parts[1] or len(parts[1]) > 16:

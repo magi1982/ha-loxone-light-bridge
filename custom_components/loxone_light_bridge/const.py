@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_light_bridge"
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 PLATFORMS = ["sensor"]
 
 # setup (entry.data)
@@ -22,9 +22,13 @@ OPT_FEEDBACK_UDP = "feedback_udp"  # HA → Loxone over UDP (virtual UDP input)
 OPT_FEEDBACK_PORT = "feedback_port"
 OPT_FEEDBACK_INTERVAL = "feedback_interval"  # seconds: at most one datagram per light in this time
 OPT_FEEDBACK_OWN = "feedback_own"  # also send changes that Loxone itself caused
+OPT_EFFECT_TABLE = "effect_table"  # Loxone effect number → effect name, e.g. "10:sparkle, 30:candle" (logic/effects.py)
+OPT_EFFECT_WINDOW = "effect_window"  # seconds: collect colour, effect and speed of one light, then send one command
 
 DEFAULT_RECEIVE_PORT = 7010
 DEFAULT_FEEDBACK_PORT = 7011
+# same as logic.effects.DEFAULT_TABLE (a test checks this)
+DEFAULT_EFFECT_TABLE = "10:sparkle, 20:glisten, 30:candle, 40:fire, 50:opal, 60:prism, 70:underwater, 80:cosmos, 90:sunbeam, 100:enchant"
 
 DEFAULTS: dict[str, object] = {
     OPT_RECEIVE_UDP: True,
@@ -36,6 +40,8 @@ DEFAULTS: dict[str, object] = {
     OPT_FEEDBACK_PORT: DEFAULT_FEEDBACK_PORT,
     OPT_FEEDBACK_INTERVAL: 0.3,
     OPT_FEEDBACK_OWN: False,
+    OPT_EFFECT_TABLE: DEFAULT_EFFECT_TABLE,
+    OPT_EFFECT_WINDOW: 0.2,
 }
 
 # mapping (config subentry "light")

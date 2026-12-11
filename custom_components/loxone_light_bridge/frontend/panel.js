@@ -4,7 +4,7 @@
 "use strict";
 
 const DOMAIN = "loxone_light_bridge";
-const VERSION = "0.3.1";
+const VERSION = "0.4.0";
 
 /* ---------- texts (one meaning per word, short sentences) ---------- */
 const T = {

@@ -146,6 +146,25 @@ Kopiere die Dateien in den Vorlagen-Ordner von Loxone Config und importiere sie 
 
 Die Brücke sendet den Zustand im selben Format zurück. Eine Lampe mit Farbe sendet RGB, eine Weiss-Lampe sendet Tunable White, ein Dimmer sendet %. Mit *Schalter* sendet sie 0 / 1.
 
+## Effekte (Hue)
+Nutze Hue-Effekte wie Kerze, Feuer oder Funkeln in deinen Loxone-Stimmungen. Gib jeder Lampe bis zu drei Kreise in der Lichtsteuerung:
+
+| Kreis | Typ | Befehl | Wert |
+|---|---|---|---|
+| Farbe und Helligkeit | RGB oder Tunable White | `LB;<name>;<v.0>` | wie bisher |
+| Effekt | Dimmer | `LB;<name>#fx;<v.0>` | Effektnummer, 0 = kein Effekt |
+| Tempo | Dimmer | `LB;<name>#tempo;<v.0>` | 0 = Standardtempo, 1–100 = langsam bis schnell |
+
+Standard-Effektnummern: 10 Funkeln (sparkle) · 20 Glitzern (glisten) · 30 Kerze (candle) · 40 Feuer (fire) · 50 Opal · 60 Prisma (prism) · 70 Unterwasser (underwater) · 80 Kosmos (cosmos) · 90 Sonnenstrahl (sunbeam) · 100 Zauber (enchant). Ein Wert zwischen zwei Nummern nimmt die nächste. Die Tabelle änderst du in den Optionen.
+
+- Eine Stimmung sendet alle drei Werte gleichzeitig. Die Brücke sammelt sie kurz (Option *Sammelzeit für Effekte*, 0,2 s) und sendet **einen** Befehl. Die Reihenfolge der Werte spielt keine Rolle.
+- Hue-Lampen: Die Brücke sendet Effekt, Farbe und Tempo über die Verbindung der Hue-Integration von Home Assistant (CLIP-API v2, `effects_v2`). Sie braucht keinen eigenen Schlüssel. Die Hue-Integration selbst kann nur den Effektnamen setzen.
+- Eine Hue-Zone oder ein Raum: Jede Lampe der Zone bekommt den Effekt. Eine Lampe, die den Effekt nicht kann, bekommt nur Farbe und Helligkeit.
+- Andere Lampen: Die Brücke setzt Farbe und Helligkeit und dann den Effektnamen aus der Effektliste der Lampe. Ohne Farbe und Tempo für den Effekt.
+- Effekt 0: Die Lampe zeigt wieder die normale Farbe. Wert 0 im Farbkreis schaltet die Lampe aus, auch mit Effekt.
+- Manche Effekte nutzen bei manchen Lampen eigene Farben. Teste deine Stimmungen.
+- Tipp: Schreib die Effekt-Tabelle in den Hinweistext der Lichtsteuerung in Loxone Config.
+
 ## Optionen
 *Einstellungen → Geräte & Dienste → Loxone Light Bridge → Konfigurieren*
 
@@ -160,6 +179,8 @@ Die Brücke sendet den Zustand im selben Format zurück. Eine Lampe mit Farbe se
 | Webhook: nur den Miniserver annehmen | ein | Der Webhook lehnt andere Geräte ab. |
 | Mindestabstand zwischen zwei Zuständen | 0,3 s | Höchstens eine Meldung pro Lampe in dieser Zeit. Der letzte Zustand kommt immer an. |
 | Auch Änderungen senden, die Loxone ausgelöst hat | aus | Aus: kein Echo an Loxone. Einschalten, wenn Loxone einen falschen Zustand zeigt. |
+| Effekt-Tabelle | 10:sparkle … 100:enchant | Effektnummer aus Loxone → Effektname. Siehe *Effekte*. |
+| Sammelzeit für Effekte | 0,2 s | Wartet auf Farbe, Effekt und Tempo einer Lampe, sendet dann einen Befehl. |
 
 Die Adresse des Miniservers oder das Präfix änderst du mit ⋮ → **Neu konfigurieren**. Deine Lampen bleiben.
 

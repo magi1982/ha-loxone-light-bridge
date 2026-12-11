@@ -2,6 +2,18 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.4.0] – 2026-12-11
+### Added
+- **Effects with colour and speed (Hue):** send `<name>#fx` (effect number) and `<name>#tempo` (speed) from two more dimmer circuits of the Loxone lighting controller. Moods can now hold an effect, its colour and its speed.
+- The bridge collects colour, effect and speed of one light for a short time and sends one command. The order of the values from Loxone does not matter.
+- Hue lights, rooms and zones get one CLIP v2 request per light with `effects_v2` (effect, colour, speed). The bridge uses the connection of the Home Assistant Hue integration (no own key). Lights that cannot do the effect get only colour and brightness.
+- Other lights: colour, brightness and the effect name from their effect list.
+- Options: *Effect table* (effect number → effect name) and *Collect time for effects*.
+### Security
+- Effect and speed names are checked (only `#fx`, `#effect`, `#tempo`, `#speed`). The effect table accepts numbers 1–100 and lower-case effect names only. No new network port, no new secret.
+### Tests
+- Effect table, nearest effect, speed, colour maths, Hue request body, channel names; collect window, Hue request, fallback, off wins.
+
 ## [0.3.1] – 2026-12-06
 ### Changed
 - **Marketplace ready:** `categories` in `manifest.json`; the HACS check now runs without `ignore` (brands, topics and description are set).
