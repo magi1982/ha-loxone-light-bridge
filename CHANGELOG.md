@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [0.4.1] – 2026-12-11
+### Fixed
+- The test command of the page and the websocket API now accept effect and speed names (`<name>#fx`, `<name>#tempo`).
+
 ## [0.4.0] – 2026-12-11
 ### Added
 - **Effects with colour and speed (Hue):** send `<name>#fx` (effect number) and `<name>#tempo` (speed) from two more dimmer circuits of the Loxone lighting controller. Moods can now hold an effect, its colour and its speed.

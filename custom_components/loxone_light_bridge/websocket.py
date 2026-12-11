@@ -268,7 +268,7 @@ def ws_test(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
     if found is None:
         _not_found(connection, msg["id"])
         return
-    name = protocol.check_name(msg["name"])
+    name = protocol.check_message_name(msg["name"])
     ok = name is not None and found[1].test_command(name, msg["value"])
     connection.send_result(msg["id"], {"ok": bool(ok)})
 

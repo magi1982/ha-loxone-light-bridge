@@ -1,6 +1,6 @@
 [project]
 name = "ha-loxone-light-bridge"
-version = "0.4.0"
+version = "0.4.1"
 description = "Home Assistant integration: control any Home Assistant light from Loxone and send its state back"
 requires-python = ">=3.13"
 license = { text = "MIT" }
