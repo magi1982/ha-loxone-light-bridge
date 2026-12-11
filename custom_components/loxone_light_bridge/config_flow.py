@@ -32,6 +32,8 @@ from .const import (
     MAP_KIND,
     MAP_NAME,
     MAP_TRANSITION,
+    OPT_EFFECT_TABLE,
+    OPT_EFFECT_WINDOW,
     OPT_FEEDBACK_INTERVAL,
     OPT_FEEDBACK_OWN,
     OPT_FEEDBACK_PORT,
@@ -44,7 +46,7 @@ from .const import (
     RESERVED_PORTS,
     SUBENTRY_LIGHT,
 )
-from .logic import codec, mapping, net, protocol
+from .logic import codec, effects, mapping, net, protocol
 from .netinfo import async_listen_field, async_resolve
 
 
@@ -213,6 +215,11 @@ class LoxoneLightBridgeOptionsFlow(OptionsFlow):
         if user_input is not None:
             running = int(current[OPT_RECEIVE_PORT]) if current[OPT_RECEIVE_UDP] else None
             clean, errors = await _async_check_options(self.hass, user_input, choices, check_port=True, current_port=running)
+            table_text = str(user_input.get(OPT_EFFECT_TABLE, effects.DEFAULT_TABLE))
+            try:
+                table_text = effects.format_table(effects.parse_table(table_text))
+            except effects.BadTableError:
+                errors[OPT_EFFECT_TABLE] = "bad_effect_table"
             if not errors:
                 return self.async_create_entry(
                     data={
@@ -220,6 +227,8 @@ class LoxoneLightBridgeOptionsFlow(OptionsFlow):
                         OPT_HTTP_ONLY_MINISERVER: bool(user_input[OPT_HTTP_ONLY_MINISERVER]),
                         OPT_FEEDBACK_INTERVAL: round(float(user_input[OPT_FEEDBACK_INTERVAL]), 1),
                         OPT_FEEDBACK_OWN: bool(user_input[OPT_FEEDBACK_OWN]),
+                        OPT_EFFECT_TABLE: table_text,
+                        OPT_EFFECT_WINDOW: round(float(user_input[OPT_EFFECT_WINDOW]), 1),
                     }
                 )
             current = {**current, **user_input}
@@ -229,6 +238,10 @@ class LoxoneLightBridgeOptionsFlow(OptionsFlow):
                 vol.Required(OPT_HTTP_ONLY_MINISERVER, default=bool(current[OPT_HTTP_ONLY_MINISERVER])): bool,
                 vol.Required(OPT_FEEDBACK_INTERVAL, default=float(current[OPT_FEEDBACK_INTERVAL])): _number(0, 5, 0.1, "s"),
                 vol.Required(OPT_FEEDBACK_OWN, default=bool(current[OPT_FEEDBACK_OWN])): bool,
+                vol.Required(OPT_EFFECT_TABLE, default=str(current[OPT_EFFECT_TABLE])): selector.TextSelector(
+                    selector.TextSelectorConfig(multiline=True)
+                ),
+                vol.Required(OPT_EFFECT_WINDOW, default=float(current[OPT_EFFECT_WINDOW])): _number(0, 2, 0.1, "s"),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

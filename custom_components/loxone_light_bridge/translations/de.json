@@ -45,7 +45,8 @@
       "bad_listen": "Wähle eine Adresse aus der Liste.",
       "no_address": "Home Assistant hat keine nutzbare IPv4-Adresse. Wähle eine Adresse.",
       "reserved_port": "Loxone nutzt diesen Port. Wähle einen anderen Port.",
-      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port."
+      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port.",
+      "bad_effect_table": "Nutze das Format 10:sparkle, 30:candle (Nummern 1–100, jede Nummer nur einmal)."
     },
     "abort": {
       "already_configured": "Dieser Miniserver ist schon verbunden.",
@@ -65,7 +66,9 @@
           "feedback_port": "UDP-Port des Miniservers",
           "http_only_miniserver": "Webhook: nur den Miniserver annehmen",
           "feedback_interval": "Mindestabstand zwischen zwei Zuständen",
-          "feedback_own": "Auch Änderungen senden, die Loxone ausgelöst hat"
+          "feedback_own": "Auch Änderungen senden, die Loxone ausgelöst hat",
+          "effect_table": "Effekt-Tabelle",
+          "effect_window": "Sammelzeit für Effekte"
         },
         "data_description": {
           "receive_udp": "Empfohlen. Loxone sendet mit einem virtuellen UDP-Ausgang.",
@@ -76,7 +79,9 @@
           "feedback_port": "Port des virtuellen UDP-Eingangs in Loxone Config.",
           "http_only_miniserver": "Empfohlen. Der Webhook lehnt Aufrufe von anderen Geräten im Netz ab.",
           "feedback_interval": "Höchstens eine Meldung pro Lampe in dieser Zeit. Der letzte Zustand kommt immer an. 0 = ohne Grenze.",
-          "feedback_own": "Aus: Eine Änderung, die Loxone geschickt hat, geht nicht zurück. Loxone kennt sie schon. Schalte es ein, wenn Loxone einen falschen Zustand zeigt."
+          "feedback_own": "Aus: Eine Änderung, die Loxone geschickt hat, geht nicht zurück. Loxone kennt sie schon. Schalte es ein, wenn Loxone einen falschen Zustand zeigt.",
+          "effect_table": "Effektnummer aus Loxone → Hue-Effekt. Format: 10:sparkle, 30:candle. Ein Wert zwischen zwei Nummern nimmt die nächste. 0 = kein Effekt. Sende die Nummer mit NAME#fx, das Tempo (0 = Standard, 1–100 = langsam bis schnell) mit NAME#tempo.",
+          "effect_window": "Loxone sendet Farbe, Effekt und Tempo einer Stimmung gleichzeitig. Die Bridge wartet diese Zeit und sendet dann einen Befehl. 0 = sofort senden (nicht empfohlen)."
         }
       }
     },
@@ -85,7 +90,8 @@
       "bad_listen": "Wähle eine Adresse aus der Liste.",
       "no_address": "Home Assistant hat keine nutzbare IPv4-Adresse. Wähle eine Adresse.",
       "reserved_port": "Loxone nutzt diesen Port. Wähle einen anderen Port.",
-      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port."
+      "port_in_use": "Ein anderes Programm nutzt diesen Port. Wähle einen anderen Port.",
+      "bad_effect_table": "Nutze das Format 10:sparkle, 30:candle (Nummern 1–100, jede Nummer nur einmal)."
     }
   },
   "config_subentries": {

@@ -84,9 +84,14 @@ async def test_options(hass: Any, loaded: MockConfigEntry, udp: AsyncMock) -> No
     }
     result = await hass.config_entries.options.async_configure(result["flow_id"], {**options, "receive_http": False, "receive_udp": False})
     assert result["errors"] == {"base": "no_receiver"}
-    result = await hass.config_entries.options.async_configure(result["flow_id"], options)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {**options, "effect_table": "10:candle, 10:fire"})
+    assert result["errors"] == {"effect_table": "bad_effect_table"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**options, "effect_table": "30:Candle; 10:sparkle", "effect_window": 0.3}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded.options["feedback_interval"] == 0.5 and loaded.options["http_only_miniserver"] is False
+    assert loaded.options["effect_table"] == "10:sparkle, 30:candle" and loaded.options["effect_window"] == 0.3
 
 
 async def test_add_and_change_light(hass: Any, loaded: MockConfigEntry, udp: AsyncMock) -> None:

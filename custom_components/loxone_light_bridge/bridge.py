@@ -17,6 +17,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
+from . import hue_direct
 from .const import (
     CONF_MINISERVER,
     CONF_PREFIX,
@@ -31,6 +32,8 @@ from .const import (
     MAP_KIND,
     MAP_NAME,
     MAP_TRANSITION,
+    OPT_EFFECT_TABLE,
+    OPT_EFFECT_WINDOW,
     OPT_FEEDBACK_INTERVAL,
     OPT_FEEDBACK_OWN,
     OPT_FEEDBACK_PORT,
@@ -44,7 +47,7 @@ from .const import (
     SIGNAL_STATS,
     SUBENTRY_LIGHT,
 )
-from .logic import codec, protocol
+from .logic import codec, effects, protocol
 from .logic.protocol import Message, Rejected
 from .netinfo import async_resolve
 
@@ -135,6 +138,15 @@ class Bridge:
         self._own: deque[str] = deque(maxlen=OWN_CONTEXTS)
         self.throttle = protocol.Throttle(float(self.opts[OPT_FEEDBACK_INTERVAL]))
         self._timers: dict[str, Any] = {}
+        try:
+            self.effect_table = effects.parse_table(self.opts[OPT_EFFECT_TABLE])
+        except effects.BadTableError:
+            LOG.warning("The effect table is not valid. The bridge uses the default table.")
+            self.effect_table = effects.parse_table(effects.DEFAULT_TABLE)
+        self.effect_window = max(0.0, min(float(self.opts[OPT_EFFECT_WINDOW]), 2.0))
+        self.channels: dict[str, effects.Channels] = {}
+        self.effect_cache = hue_direct.EffectCache()
+        self._fx_timers: dict[str, Any] = {}
         self.load_mappings()
 
     # ---------- mappings
@@ -202,9 +214,10 @@ class Bridge:
         if self._webhook:
             webhook.async_unregister(self.hass, self.webhook_id)
             self._webhook = False
-        for cancel in self._timers.values():
+        for cancel in [*self._timers.values(), *self._fx_timers.values()]:
             cancel()
         self._timers.clear()
+        self._fx_timers.clear()
         for transport in (self._receiver, self._sender):
             if transport is not None:
                 transport.close()
@@ -257,19 +270,131 @@ class Bridge:
         except codec.BadValueError:
             self._reject(via, protocol.R_VALUE, f"{item.name};{item.raw}")
             return False
-        if item.name in protocol.ALL_NAMES:
+        base, channel = effects.split_channel(item.name)
+        if channel == "?":
+            self._reject(via, protocol.R_NAME, item.name)
+            return False
+        if base in protocol.ALL_NAMES:
             targets = list(self.mappings.values())
-        elif item.name in self.mappings:
-            targets = [self.mappings[item.name]]
+        elif base in self.mappings:
+            targets = [self.mappings[base]]
         else:
-            self._reject(via, R_UNKNOWN, item.name)
+            self._reject(via, R_UNKNOWN, base)
             return False
         done = False
         for mapping in targets:
-            done = self._apply(mapping, number, via) or done
+            if channel == effects.CHANNEL_COLOR and not self._uses_effects(mapping.name):
+                done = self._apply(mapping, number, via) or done
+            else:
+                done = self._collect(mapping, channel, number, via) or done
         return done
 
-    def _apply(self, mapping: Mapping, number: float, via: str) -> bool:
+    # ---------- effects (colour + effect + speed of one light, sent together)
+
+    def _uses_effects(self, name: str) -> bool:
+        chan = self.channels.get(name)
+        return chan is not None and chan.used
+
+    def _collect(self, mapping: Mapping, channel: str, number: float, via: str) -> bool:
+        """Keep the value and send colour, effect and speed together after the collect window."""
+        chan = self.channels.setdefault(mapping.name, effects.Channels())
+        if channel == effects.CHANNEL_EFFECT:
+            chan.effect_value = number
+            chan.used = True
+        elif channel == effects.CHANNEL_SPEED:
+            chan.speed_value = number
+            chan.used = True
+        else:
+            chan.color_value = number
+        label = mapping.name if channel == effects.CHANNEL_COLOR else f"{mapping.name}#{channel}"
+        self.stats.note(via, "ok", f"{label};{number:g}")
+        self.last_value[label] = f"{number:g}"
+        old = self._fx_timers.pop(mapping.name, None)
+        if old is not None:
+            old()
+        if self.effect_window <= 0:
+            self.hass.async_create_task(self._apply_effect(mapping, via))
+        else:
+            self._fx_timers[mapping.name] = async_call_later(
+                self.hass, self.effect_window, callback(lambda _now, m=mapping, v=via: self._fx_due(m, v))
+            )
+        return True
+
+    @callback
+    def _fx_due(self, mapping: Mapping, via: str) -> None:
+        self._fx_timers.pop(mapping.name, None)
+        self.hass.async_create_task(self._apply_effect(mapping, via))
+
+    def _look_from_state(self, attrs: dict[str, Any]) -> effects.Look:
+        raw = attrs.get("brightness")
+        try:
+            brightness = max(1.0, min(round(int(raw) * 100 / 255, 1), 100.0)) if raw is not None else None
+        except (TypeError, ValueError):
+            brightness = None
+        xy = attrs.get("xy_color")
+        if attrs.get("color_mode") == codec.CT_MODE and attrs.get("color_temp_kelvin"):
+            return effects.Look(brightness, None, effects.kelvin_to_mirek(int(attrs["color_temp_kelvin"])))
+        if isinstance(xy, list | tuple) and len(xy) == 2:
+            return effects.Look(brightness, (float(xy[0]), float(xy[1])), None)
+        return effects.Look(brightness)
+
+    async def _apply_effect(self, mapping: Mapping, via: str) -> None:
+        chan = self.channels.get(mapping.name)
+        state = self.hass.states.get(mapping.entity_id)
+        if chan is None:
+            return
+        if state is None:
+            self._reject(via, R_MISSING, mapping.entity_id)
+            return
+        effect = effects.effect_for(chan.effect_value, self.effect_table)
+        speed = effects.speed_for(chan.speed_value)
+        if chan.color_value is not None:
+            try:
+                value = codec.decode(chan.color_value, mapping.kind)
+            except codec.BadValueError:
+                self._reject(via, protocol.R_VALUE, f"{mapping.name};{chan.color_value:g}")
+                return
+            if not value.on:  # off wins: no effect on a dark light
+                chan.active = False
+                self._apply(mapping, chan.color_value, via, note=False)
+                return
+            command = codec.plan(value, codec.Caps.from_attributes(dict(state.attributes)), mapping.transition)
+            look = effects.Look.from_command_data(command.data)
+        else:
+            if effect is None and not chan.active:
+                return  # nothing to change
+            look = self._look_from_state(dict(state.attributes))
+        if effect is None and not chan.active and chan.color_value is not None:
+            self._apply(mapping, chan.color_value, via, note=False)  # plain light, as without effects
+            return
+        targets = hue_direct.resolve(self.hass, mapping.entity_id)
+        if targets is not None:
+            count = await hue_direct.async_send(targets, self.effect_cache, look, effect, speed)
+            chan.active = effect is not None and count > 0
+            self.stats.applied += 1
+            self.stats.last_command = f"{mapping.name} → hue {effect or 'no effect'}"
+            return
+        await self._fallback_effect(mapping, state, chan, effect)
+
+    async def _fallback_effect(self, mapping: Mapping, state: Any, chan: effects.Channels, effect: str | None) -> None:
+        """No Hue light: colour and brightness first, then the effect name (no colour, no speed)."""
+        if chan.color_value is not None:
+            self._apply(mapping, chan.color_value, "effect", note=False)
+        known = list(state.attributes.get("effect_list") or [])
+        name = effect if effect in known else ("off" if chan.active and "off" in known else None)
+        if name is None:
+            chan.active = False
+            return
+        context = Context()
+        self._own.append(context.id)
+        await self.hass.services.async_call(
+            "light", "turn_on", {"entity_id": mapping.entity_id, "effect": name}, blocking=False, context=context
+        )
+        chan.active = name != "off"
+        self.stats.applied += 1
+        self.stats.last_command = f"{mapping.name} → effect {name}"
+
+    def _apply(self, mapping: Mapping, number: float, via: str, note: bool = True) -> bool:
         state = self.hass.states.get(mapping.entity_id)
         if state is None:
             self._reject(via, R_MISSING, mapping.entity_id)
@@ -293,8 +418,9 @@ class Bridge:
         )
         self.stats.applied += 1
         self.stats.last_command = f"{mapping.name} → {command.service}"
-        self.stats.note(via, "ok", f"{mapping.name};{number:g}")
-        self.last_value[mapping.name] = f"{number:g}"
+        if note:
+            self.stats.note(via, "ok", f"{mapping.name};{number:g}")
+            self.last_value[mapping.name] = f"{number:g}"
         return True
 
     @callback
