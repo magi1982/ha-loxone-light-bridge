@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Docs
+- README (English and German): effects step by step, a new section *Set up effects with Claude (Loxone Config MCP)* with an example prompt, a highlight, a limit and an FAQ entry.
+- `llms.txt`: effects and the Claude setup.
+
 ## [0.4.1] – 2026-12-11
 ### Fixed
 - The test command of the page and the websocket API now accept effect and speed names (`<name>#fx`, `<name>#tempo`).

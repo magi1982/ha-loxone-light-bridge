@@ -11,6 +11,8 @@ What it replaces: A replacement for the loxHueBridge container. It runs inside H
 - State feedback to a Loxone virtual UDP input
 - Light mappings in the UI, suggestions per area, Loxone Config templates to import
 - Takes over a loxHueBridge configuration
+- Hue effects (candle, fire, sparkle, prism …) with colour and speed from Loxone moods: `<name>#fx` and `<name>#tempo`
+- Step-by-step setup and an example prompt for Claude with the Loxone Config MCP
 - Sender filter, statistics, diagnostics, German and English
 - Quality scale Platinum (self-assessed)
 
@@ -32,6 +34,7 @@ What it replaces: A replacement for the loxHueBridge container. It runs inside H
 - How do I control Philips Hue lights from Loxone? → Connect Hue to Home Assistant with the official Hue integration. Install Loxone Light Bridge and add the Hue lights. Import the Loxone Config templates. Loxone then switches, dims and colours the lights.
 - What can I use instead of loxHueBridge? → Loxone Light Bridge does the same job inside Home Assistant. It can take over your loxHueBridge configuration (config.json).
 - Does Loxone see when a light changes in the Hue app? → Yes. The bridge sends every state change back to a virtual UDP input in Loxone.
+- Can I use Hue effects like candle or fire from Loxone? → Yes. Send `<name>#fx` (effect number) and `<name>#tempo` (speed) from two dimmer circuits. The bridge sends effect, colour and speed to Hue in one command.
 - Can I get Loxone values into Home Assistant too? → Use Loxone Logger for that. It brings any Loxone value into Home Assistant with one logger.
 
 ## Links
@@ -44,4 +47,4 @@ What it replaces: A replacement for the loxHueBridge container. It runs inside H
 - [Security policy](https://github.com/magi1982/ha-loxone-light-bridge/blob/main/SECURITY.md)
 
 ## Keywords
-loxone philips hue, loxone home assistant lights, loxhuebridge alternative, loxone udp virtual output, hue from loxone, loxone miniserver light control
+loxone philips hue, loxone home assistant lights, loxhuebridge alternative, loxone udp virtual output, hue from loxone, loxone miniserver light control, loxone hue effects, hue candle effect loxone, loxone config mcp claude
