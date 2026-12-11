@@ -32,7 +32,7 @@ Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst 
 <!-- magi-glance:start -->
 ### Auf einen Blick
 
-- **Was es macht:** Loxone Light Bridge lässt einen Loxone Miniserver jede Lampe in Home Assistant schalten – Philips Hue und jede andere Licht-Entität. Loxone sendet Befehle über UDP oder einen lokalen Webhook. Die Bridge sendet den Zustand per UDP an Loxone zurück.
+- **Was es macht:** Loxone Light Bridge lässt einen Loxone Miniserver jede Lampe in Home Assistant schalten – Philips Hue und jede andere Licht-Entität. Loxone sendet Befehle über UDP oder einen lokalen Webhook. Die Bridge sendet den Zustand per UDP an Loxone zurück. Sie spielt auch Hue-Effekte (Kerze, Feuer, Funkeln …) mit Farbe und Tempo aus Loxone-Stimmungen ab.
 - **Für wen:** Loxone-Nutzer mit Lampen in Home Assistant (zum Beispiel Hue), die diese mit Loxone-Tastern, Szenen und der Loxone-App steuern wollen.
 - **Was es ersetzt:** Ein Ersatz für den loxHueBridge-Container. Läuft in Home Assistant und kann eine bestehende loxHueBridge-Konfiguration übernehmen. Funktioniert mit Miniserver Gen 1 und Gen 2.
 <!-- magi-glance:end -->
@@ -54,6 +54,7 @@ Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst 
 - **Schnell eingerichtet:** Vorschläge pro Raum und Übernahme deiner loxHueBridge-`config.json`.
 - **Du wählst den Weg.** UDP in beide Richtungen (empfohlen) oder HTTP (lokaler Webhook) für Befehle von Loxone.
 - **Zustand zurück an Loxone** über UDP, mit Grenze pro Lampe und ohne Echo von Änderungen, die Loxone selbst geschickt hat.
+- **Hue-Effekte aus Loxone-Stimmungen:** Kerze, Feuer, Funkeln, Prisma und mehr – in der Farbe des Kreises und mit eigenem Tempo. Zwei zusätzliche Dimmer-Kreise pro Lampe, kein zusätzlicher Schlüssel.
 - **Loxone-Formate eingebaut:** Ein/Aus, 0–100 %, RGB (`BBBGGGRRR`) und Tunable White (`20BBBKKKK`). RGB an einer reinen Weiss-Lampe wird zur Farbtemperatur.
 - **Vorlagen für Loxone Config:** Eine Aktion erstellt den virtuellen Ausgang und den virtuellen UDP-Eingang mit einem Befehl pro Lampe.
 - **Nur lokal.** Keine Cloud, kein Passwort für den Miniserver, Absenderfilter von Anfang an aktiv.
@@ -165,6 +166,60 @@ Standard-Effektnummern: 10 Funkeln (sparkle) · 20 Glitzern (glisten) · 30 Kerz
 - Manche Effekte nutzen bei manchen Lampen eigene Farben. Teste deine Stimmungen.
 - Tipp: Schreib die Effekt-Tabelle in den Hinweistext der Lichtsteuerung in Loxone Config.
 
+### Effekte Schritt für Schritt einrichten
+1. **Home Assistant:** Ordne die Lampe oder Hue-Zone in der Brücke zu, zum Beispiel `wohnen_baum` (Seite *Light Bridge* → *Lampen*). Für Effekte braucht es keine eigene Zuordnung.
+2. **Loxone Config – Befehle:** Lege unter dem virtuellen Ausgang der Brücke zwei Befehle an:
+   - `LB;wohnen_baum#fx;<v.0>`
+   - `LB;wohnen_baum#tempo;<v.0>`
+   - Schalte bei beiden **Als Digitalausgang verwenden** aus. Sonst kommt nur 0 oder 1 an.
+3. **Loxone Config – Lichtsteuerung:** Stelle zwei freie Kreise auf den Typ **Dimmer**, zum Beispiel *Baum Effekt* und *Baum Tempo*. Verbinde ihre Ausgänge mit den beiden Befehlen.
+4. **Stimmungen:** Setze die Werte in jeder Stimmung. Effekt 0 = normales Licht. Beispiel Stimmung *Weihnachten*: Farbkreis warmweiss 100 %, Effekt 10 (Funkeln), Tempo 30.
+5. **Hinweistext:** Schreib die Effekt-Tabelle in den Hinweistext der Lichtsteuerung. So kennt jeder die Nummern.
+6. **Test:** Wähle die Stimmung. Das Protokoll auf der Seite *Light Bridge* zeigt jeden Wert aus Loxone (`wohnen_baum#fx;10`).
+
+Gut zu wissen:
+- Nutze `<v.0>`, nicht `<v>`. Mit `<v>` sendet Loxone grosse Werte in Exponentschreibweise und verliert Stellen.
+- Nicht jede Lampe kann jeden Effekt. Filament-Lampen können nur Kerze. In einer gemischten Zone zeigen die Lampen ohne den Effekt nur die Farbe.
+- Änderst du in Loxone Config den Typ eines benutzten Kreises, ändere zuerst den Typ und danach die Werte in den Stimmungen.
+
+## Effekte mit Claude einrichten (Loxone Config MCP)
+Loxone Config kann sich mit Claude verbinden. Claude liest und ändert dann das offene Projekt für dich – zum Beispiel alle Effekt-Kreise, Befehle und Stimmungen eines Hauses in einem Durchgang.
+
+**Einschalten**
+1. Öffne Loxone Config und dein Projekt.
+2. Klicke **oben rechts auf das Stern-Symbol**.
+3. Folge den Schritten, um Claude einzurichten. Loxone Config verbindet das offene Projekt über MCP (Model Context Protocol) mit Claude.
+4. Öffne Claude. Die Werkzeuge von Loxone Config erscheinen jetzt in der Werkzeugliste.
+
+**Bevor du startest**
+- Mach eine Kopie deiner Projektdatei.
+- Ordne die Lampe zuerst in der Light Bridge zu (Schritt 1 oben).
+- Claude speichert das Projekt nicht. Du speicherst es und lädst es selbst in den Miniserver.
+
+**Beispiel-Prompt** – ersetze die Beispielnamen:
+
+```text
+Füge in meinem offenen Loxone-Config-Projekt Hue-Effekte für die Loxone Light Bridge hinzu.
+Lichtsteuerung: "Wohnen". Name der Lampe in der Brücke: wohnen_baum.
+
+1. Lege unter dem virtuellen Ausgang der Light Bridge zwei Befehle an:
+   LB;wohnen_baum#fx;<v.0> und LB;wohnen_baum#tempo;<v.0>.
+   Schalte bei beiden "Als Digitalausgang verwenden" aus.
+2. Stelle in der Lichtsteuerung "Wohnen" zwei freie Kreise auf Dimmer:
+   "Baum Effekt" und "Baum Tempo". Verbinde sie mit den beiden Befehlen.
+   Ändere zuerst den Typ der Kreise und danach die Werte in den Stimmungen.
+3. Setze in allen bestehenden Stimmungen Effekt 0 und Tempo 0.
+   Lege die Stimmungen "Kerze" (Effekt 30, Tempo 20) und "Funkeln" (Effekt 10) an.
+4. Schreib in den Hinweistext der Lichtsteuerung:
+   welcher Kreis welche Lampe steuert, und die Effekt-Tabelle
+   0 aus, 10 Funkeln, 20 Glitzern, 30 Kerze, 40 Feuer, 50 Opal, 60 Prisma,
+   70 Unterwasser, 80 Kosmos, 90 Sonnenstrahl, 100 Zauber;
+   Tempo 0 = Standard, 1–100 = langsam bis schnell.
+5. Prüfe das Projekt auf Fehler und zeig mir, was du geändert hast. Nicht speichern.
+```
+
+Danach speicherst du das Projekt, lädst es in den Miniserver und wählst eine Stimmung. Ist Claude auch mit Home Assistant verbunden (zum Beispiel mit einem MCP-Server für Home Assistant), lass es im Verlauf prüfen, ob jede Lampe den Effekt zeigt.
+
 ## Optionen
 *Einstellungen → Geräte & Dienste → Loxone Light Bridge → Konfigurieren*
 
@@ -241,6 +296,7 @@ Details und wie du eine Sicherheitslücke meldest: [SECURITY.md](SECURITY.md).
 - Die Vorlagen für Loxone Config folgen dem Format exportierter Loxone-Vorlagen. Prüfe den ersten Import.
 - Das Dateiformat von loxHueBridge ist nicht dokumentiert. Die Übernahme findet die üblichen Felder. Prüfe die Liste vor der Übernahme.
 - MQTT, Sensoren und Taster an Loxone sind geplant.
+- Effekte brauchen Lampen, die Hue-Effekte kennen. Eine Lampe bekommt nur die Effekte, die sie kann; Filament-Lampen nur Kerze.
 
 ## Dank
 Inspiriert von [loxHueBridge](https://github.com/bausi2k/loxhuebridge) von bausi2k. Es ist kein Code übernommen. Die Loxone-Wertformate sind dieselben wie im [Loxone Logger](https://github.com/magi1982/ha-loxone-logger). Loxone ist eine Marke der Loxone Electronics GmbH. Philips Hue ist eine Marke von Signify. Dieses Projekt steht mit keiner der beiden Firmen in Verbindung.
@@ -276,6 +332,9 @@ Loxone Light Bridge macht dasselbe in Home Assistant. Sie kann deine loxHueBridg
 ### Sieht Loxone, wenn eine Lampe in der Hue-App geändert wird?
 
 Ja. Die Bridge sendet jede Zustandsänderung an einen virtuellen UDP-Eingang in Loxone zurück.
+
+### Kann ich Hue-Effekte wie Kerze oder Feuer aus Loxone nutzen?
+Ja. Sende die Effektnummer mit `<name>#fx` und das Tempo mit `<name>#tempo` aus zwei Dimmer-Kreisen der Lichtsteuerung. Die Brücke sendet Effekt, Farbe und Tempo in einem Befehl an Hue. Siehe [Effekte (Hue)](#effekte-hue).
 
 ### Kann ich auch Loxone-Werte nach Home Assistant holen?
 

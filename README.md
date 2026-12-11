@@ -32,7 +32,7 @@ It replaces separate bridge containers such as loxHueBridge. You need no extra D
 <!-- magi-glance:start -->
 ### At a glance
 
-- **What it does:** Loxone Light Bridge lets a Loxone Miniserver switch any light in Home Assistant – Philips Hue and every other light entity. Loxone sends commands over UDP or a local webhook. The bridge sends the light state back to Loxone over UDP.
+- **What it does:** Loxone Light Bridge lets a Loxone Miniserver switch any light in Home Assistant – Philips Hue and every other light entity. Loxone sends commands over UDP or a local webhook. The bridge sends the light state back to Loxone over UDP. It also plays Hue effects (candle, fire, sparkle …) with colour and speed from Loxone moods.
 - **Who it is for:** Loxone users who have lights in Home Assistant (for example Hue) and want to control them from Loxone switches, scenes and the Loxone app.
 - **What it replaces:** A replacement for the loxHueBridge container. It runs inside Home Assistant and can take over an existing loxHueBridge configuration. Works with Miniserver Gen 1 and Gen 2.
 <!-- magi-glance:end -->
@@ -54,6 +54,7 @@ It replaces separate bridge containers such as loxHueBridge. You need no extra D
 - **Fast setup:** suggestions per room and a take-over of your loxHueBridge `config.json`.
 - **You select the transport.** UDP in both directions (recommended), or HTTP (local webhook) for commands from Loxone.
 - **State back to Loxone** over UDP, with a limit per light and no echo of Loxone's own changes.
+- **Hue effects from Loxone moods:** candle, fire, sparkle, prism and more – in the colour of the circuit and with your own speed. Two extra dimmer circuits per light, no extra key.
 - **Loxone formats built in:** on/off, 0–100 %, RGB (`BBBGGGRRR`) and tunable white (`20BBBKKKK`). RGB for a white-only light becomes a colour temperature.
 - **Templates for Loxone Config:** one action creates the virtual output and the virtual UDP input with one command per light.
 - **Local only.** No cloud, no password for the Miniserver, sender filter on by default.
@@ -165,6 +166,60 @@ Default effect numbers: 10 sparkle · 20 glisten · 30 candle · 40 fire · 50 o
 - Some effects use their own colours on some lights. Test your moods.
 - Tip: write the effect table into the note text of the lighting controller in Loxone Config.
 
+### Set up effects step by step
+1. **Home Assistant:** map the light or Hue zone in the bridge, for example `living_tree` (page *Light Bridge* → *Lights*). Effects need no extra mapping.
+2. **Loxone Config – commands:** under the virtual output of the bridge, add two commands:
+   - `LB;living_tree#fx;<v.0>`
+   - `LB;living_tree#tempo;<v.0>`
+   - Switch off **Use as digital output** for both. Otherwise only 0 or 1 arrives.
+3. **Loxone Config – lighting controller:** set two free circuits to the type **Dimmer**, for example *Tree effect* and *Tree speed*. Connect their outputs to the two commands.
+4. **Moods:** set the values in each mood. Effect 0 = normal light. Example mood *Christmas*: colour circuit warm white 100 %, effect 10 (sparkle), speed 30.
+5. **Note text:** write the effect table into the note text of the lighting controller, so that everybody knows the numbers.
+6. **Test:** select the mood. The log on the *Light Bridge* page shows every value from Loxone (`living_tree#fx;10`).
+
+Good to know:
+- Use `<v.0>`, not `<v>`. Loxone sends big values with `<v>` in exponent format and loses digits.
+- Not every light can do every effect. Filament lamps can only do candle. In a mixed zone, the lights without the effect show only the colour.
+- If you change the circuit type of a used circuit in Loxone Config, change the type first and the mood values after.
+
+## Set up effects with Claude (Loxone Config MCP)
+Loxone Config can connect to Claude. Claude then reads and changes the open project for you – for example all effect circuits, commands and moods of a house in one go.
+
+**Turn it on**
+1. Open Loxone Config and your project.
+2. Click the **star icon at the top right**.
+3. Follow the steps to set up Claude. Loxone Config connects the open project to Claude through MCP (Model Context Protocol).
+4. Open Claude. The Loxone Config tools now show in the list of tools.
+
+**Before you start**
+- Make a copy of your project file.
+- Map the light in the Light Bridge first (step 1 above).
+- Claude does not save the project. You save it and load it into the Miniserver yourself.
+
+**Example prompt** – replace the example names:
+
+```text
+In my open Loxone Config project, add Hue effects for the Loxone Light Bridge.
+Lighting controller: "Living room". Light name in the bridge: living_tree.
+
+1. Under the virtual output of the Light Bridge, add two commands:
+   LB;living_tree#fx;<v.0> and LB;living_tree#tempo;<v.0>.
+   Switch off "Use as digital output" for both.
+2. In the lighting controller "Living room", set two free circuits to Dimmer:
+   "Tree effect" and "Tree speed". Connect them to the two commands.
+   Change the circuit type first and the mood values after.
+3. Set effect 0 and speed 0 in all existing moods.
+   Add the moods "Candle" (effect 30, speed 20) and "Sparkle" (effect 10).
+4. Write this into the note text of the lighting controller:
+   which circuit controls which light, and the effect table
+   0 off, 10 sparkle, 20 glisten, 30 candle, 40 fire, 50 opal, 60 prism,
+   70 underwater, 80 cosmos, 90 sunbeam, 100 enchant;
+   speed 0 = standard, 1–100 = slow to fast.
+5. Check the project for errors and show me what you changed. Do not save.
+```
+
+Then save the project, load it into the Miniserver and select a mood. If Claude is also connected to Home Assistant (for example with an MCP server for Home Assistant), ask it to check in the history that every light shows the effect.
+
 ## Options
 *Settings → Devices & services → Loxone Light Bridge → Configure*
 
@@ -241,6 +296,7 @@ Details and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 - The templates for Loxone Config follow the format of exported Loxone templates. Check the first import.
 - The file format of loxHueBridge is not documented. The take-over finds the usual fields. Check the list before you take it over.
 - MQTT, sensors and buttons to Loxone are planned.
+- Effects need lights that know Hue effects. A light gets only the effects it supports; filament lamps only candle.
 
 ## Credits
 Inspired by [loxHueBridge](https://github.com/bausi2k/loxhuebridge) by bausi2k. No code is copied. The Loxone value formats are the same as in [Loxone Logger](https://github.com/magi1982/ha-loxone-logger). Loxone is a trademark of Loxone Electronics GmbH. Philips Hue is a trademark of Signify. This project is not connected to either company.
@@ -279,6 +335,9 @@ Loxone Light Bridge does the same job inside Home Assistant. It can take over yo
 ### Does Loxone see when a light changes in the Hue app?
 
 Yes. The bridge sends every state change back to a virtual UDP input in Loxone.
+
+### Can I use Hue effects like candle or fire from Loxone?
+Yes. Send the effect number with `<name>#fx` and the speed with `<name>#tempo` from two dimmer circuits of the lighting controller. The bridge sends effect, colour and speed to Hue in one command. See [Effects (Hue)](#effects-hue).
 
 ### Can I get Loxone values into Home Assistant too?
 
