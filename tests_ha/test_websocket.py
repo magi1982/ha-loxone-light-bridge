@@ -89,6 +89,11 @@ async def test_test_and_send_state(hass: Any, loaded: MockConfigEntry, hass_ws_c
     await hass.async_block_till_done()
     assert turn_on[0].data["entity_id"] == "light.desk"
     assert loaded.runtime_data.last_value["desk"] == "100"
+    res = await _ws(client, type="loxone_light_bridge/test", entry_id=loaded.entry_id, name="desk#fx", value="30")
+    assert res["result"]["ok"]
+    assert loaded.runtime_data.channels["desk"].effect_value == 30
+    res = await _ws(client, type="loxone_light_bridge/test", entry_id=loaded.entry_id, name="desk#color", value="30")
+    assert res["result"]["ok"] is False
     hass.states.async_set("light.desk", "on", {**COLOR_LIGHT, "brightness": 255, "color_mode": "brightness"})
     await hass.async_block_till_done()
     transport.sendto.reset_mock()
