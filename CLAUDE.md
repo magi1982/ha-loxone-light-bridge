@@ -38,3 +38,11 @@ python3 tools/panel_demo/screenshots.py                 # README screenshots (ex
 - `logic/mapping.py` (checks for one light, used by the dialog and the page), `logic/naming.py` (Loxone names, suggestions per area), `logic/importer.py` (loxHueBridge config.json).
 - `websocket.py` – API of the page, every command `require_admin` + voluptuous schema (a test checks this). `panel.py` – sidebar page (static path + panel_custom, admin only).
 - `frontend/panel.js` – the whole page (plain web component, no build, no external files). Texts in `T.en` / `T.de` (same keys – a test checks this). Every UI change: run `gui_check.py`, look at light/dark/phone.
+
+## Agent team (plugin `agenten-team`, repo `magi1982/claude-agents`)
+- General rules, UX rules, shared HA design and security come from the plugin. This file wins where it is stricter.
+- When the maintainer says "**mach es**": run skill `agenten-team:mach-es` (plan → build on a `claude/…` branch → UX → tester → security → review → reflect → report). Ask before push.
+- If the plugin is not loaded: do the same steps with the built-in subagents and say so in the report.
+- German texts: Swiss spelling, "ss", never the sharp s (pre-commit hook `no-sharp-s`).
+- Specs of features go to `specs/<name>.md`. Demo page port: **8766** (`tools/panel_demo/serve.py`).
+- Local hooks: `pip install pre-commit && pre-commit install` (gitleaks, ruff, YAML/JSON, sharp s).
