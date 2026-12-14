@@ -18,7 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
-from . import hue_direct
+from . import hue_client
 from .const import (
     CONF_MINISERVER,
     CONF_PREFIX,
@@ -27,6 +27,8 @@ from .const import (
     DEFAULT_TRANSITION,
     DEFAULTS,
     DOMAIN,
+    HUE_HOST,
+    HUE_KEY,
     LAST_MESSAGES,
     MAP_ENTITY,
     MAP_FEEDBACK,
@@ -46,6 +48,7 @@ from .const import (
     OPT_RECEIVE_UDP,
     OWN_CONTEXTS,
     SIGNAL_STATS,
+    SUBENTRY_HUE,
     SUBENTRY_LIGHT,
 )
 from .logic import codec, effects, protocol
@@ -146,7 +149,12 @@ class Bridge:
             self.effect_table = effects.parse_table(effects.DEFAULT_TABLE)
         self.effect_window = max(0.0, min(float(self.opts[OPT_EFFECT_WINDOW]), 2.0))
         self.channels: dict[str, effects.Channels] = {}
-        self.effect_cache = hue_direct.EffectCache()
+        # own Hue key per paired Hue bridge (sub-entry "Hue bridge"); never the Hue integration's connection
+        self.hue_clients = [
+            hue_client.HueClient(hass, str(sub.data[HUE_HOST]), str(sub.data[HUE_KEY]))
+            for sub in entry.subentries.values()
+            if sub.subentry_type == SUBENTRY_HUE
+        ]
         self._fx_timers: dict[str, Any] = {}
         self.load_mappings()
 
@@ -368,9 +376,10 @@ class Bridge:
         if effect is None and not chan.active and chan.color_value is not None:
             self._apply(mapping, chan.color_value, via, note=False)  # plain light, as without effects
             return
-        targets = hue_direct.resolve(self.hass, mapping.entity_id)
+        targets = await hue_client.async_targets(self.hass, self.hue_clients, mapping.entity_id)
         if targets is not None:
-            count = await hue_direct.async_send(targets, self.effect_cache, look, effect, speed)
+            client, light_ids = targets
+            count = await client.send(light_ids, look, effect, speed)
             chan.active = effect is not None and count > 0
             self.stats.applied += 1
             self.stats.last_command = f"{mapping.name} → hue {effect or 'no effect'}"
@@ -495,7 +504,7 @@ class Bridge:
         running = effects.effect_for(chan.effect_value, self.effect_table) if chan is not None else None
         return {
             "effects": names,
-            "has_effects": bool(names) or (reg is not None and reg.platform == hue_direct.HUE_DOMAIN),
+            "has_effects": bool(names) or (reg is not None and reg.platform == hue_client.HUE_PLATFORM),
             "effect": running,
             "tempo": round(chan.speed_value) if chan is not None and chan.speed_value and running else None,
         }
@@ -512,5 +521,6 @@ class Bridge:
                 {"name": m.name, "entity_id": m.entity_id, "kind": m.kind, "transition": m.transition, "feedback": m.feedback}
                 for m in self.mappings.values()
             ],
+            "hue_bridges": len(self.hue_clients),  # no address, no key
             "stats": self.stats.as_dict(),
         }

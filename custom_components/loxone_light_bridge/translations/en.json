@@ -148,6 +148,46 @@
       "abort": {
         "reconfigure_successful": "The light is changed."
       }
+    },
+    "hue_bridge": {
+      "initiate_flow": {
+        "user": "Pair Hue bridge",
+        "reconfigure": "Pair again"
+      },
+      "entry_type": "Hue bridge",
+      "step": {
+        "user": {
+          "title": "Pair a Hue bridge",
+          "description": "Optional. Effects get their colour and speed only with a paired Hue bridge. Without it, Hue lights get only the effect name.\n\n1. Enter the address of the Hue bridge (Hue app → Settings → Bridges → your bridge → IP address).\n2. Press the round link button on the Hue bridge.\n3. Within 30 seconds, select Submit.",
+          "data": {
+            "host": "Address of the Hue bridge"
+          },
+          "data_description": {
+            "host": "IPv4 address or host name in your local network, for example 192.168.1.20."
+          }
+        },
+        "reconfigure": {
+          "title": "Pair the Hue bridge again",
+          "description": "Use this if the address of the Hue bridge changed or the key was deleted in the Hue app. Press the link button on the Hue bridge. Then, within 30 seconds, select Submit.",
+          "data": {
+            "host": "Address of the Hue bridge"
+          },
+          "data_description": {
+            "host": "IPv4 address or host name in your local network."
+          }
+        }
+      },
+      "error": {
+        "bad_host": "Enter an IPv4 address or a host name.",
+        "link_not_pressed": "Press the link button on the Hue bridge. Then select Submit within 30 seconds.",
+        "cannot_connect": "The Hue bridge does not answer. Check the address.",
+        "bad_answer": "This device does not answer like a Hue bridge.",
+        "other_bridge": "This is another Hue bridge. Add it as a new Hue bridge."
+      },
+      "abort": {
+        "already_configured": "This Hue bridge is already paired.",
+        "reconfigure_successful": "The Hue bridge is paired again."
+      }
     }
   },
   "selector": {

@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
-from custom_components.loxone_light_bridge import hue_direct
+from custom_components.loxone_light_bridge import hue_client
 from custom_components.loxone_light_bridge import panel as panel_module
 
 from .conftest import COLOR_LIGHT, MINISERVER, WEBHOOK_ID
@@ -48,7 +48,7 @@ async def test_state_shows_effects(hass: Any, loaded: MockConfigEntry, hass_ws_c
     assert hall["effects"] == [] and hall["has_effects"]
     # Loxone sends effect 30 (candle) and speed 40: the panel shows the running effect
     bridge_obj = loaded.runtime_data
-    with patch.object(hue_direct, "resolve", return_value=None):
+    with patch.object(hue_client, "async_targets", AsyncMock(return_value=None)):
         bridge_obj.test_command("desk#fx", "30")
         bridge_obj.test_command("desk#tempo", "40")
         await hass.async_block_till_done()

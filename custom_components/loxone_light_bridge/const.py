@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "loxone_light_bridge"
-VERSION = "0.5.1"
+VERSION = "0.6.0"
 PLATFORMS = ["sensor"]
 
 # setup (entry.data)
@@ -46,6 +46,10 @@ DEFAULTS: dict[str, object] = {
 
 # mapping (config subentry "light")
 SUBENTRY_LIGHT = "light"
+SUBENTRY_HUE = "hue_bridge"  # own pairing with a Hue bridge: colour and speed for effects
+HUE_HOST = "host"
+HUE_KEY = "app_key"  # secret: never in logs or diagnostics
+HUE_BRIDGE_ID = "bridge_id"
 MAP_NAME = "name"  # Loxone name, e.g. kitchen_island
 MAP_ENTITY = "entity_id"  # light entity or light group
 MAP_KIND = "kind"  # how the Loxone value is read (logic.codec.KINDS)

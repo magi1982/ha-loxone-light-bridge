@@ -148,6 +148,46 @@
       "abort": {
         "reconfigure_successful": "Die Lampe ist geändert."
       }
+    },
+    "hue_bridge": {
+      "initiate_flow": {
+        "user": "Hue Bridge koppeln",
+        "reconfigure": "Neu koppeln"
+      },
+      "entry_type": "Hue Bridge",
+      "step": {
+        "user": {
+          "title": "Hue Bridge koppeln",
+          "description": "Optional. Effekte bekommen Farbe und Tempo nur mit einer gekoppelten Hue Bridge. Ohne sie bekommen Hue-Lampen nur den Effektnamen.\n\n1. Gib die Adresse der Hue Bridge ein (Hue-App → Einstellungen → Bridges → deine Bridge → IP-Adresse).\n2. Drücke den runden Link-Knopf auf der Hue Bridge.\n3. Wähle innert 30 Sekunden Senden.",
+          "data": {
+            "host": "Adresse der Hue Bridge"
+          },
+          "data_description": {
+            "host": "IPv4-Adresse oder Hostname im lokalen Netz, zum Beispiel 192.168.1.20."
+          }
+        },
+        "reconfigure": {
+          "title": "Hue Bridge neu koppeln",
+          "description": "Nutze dies, wenn sich die Adresse der Hue Bridge geändert hat oder der Schlüssel in der Hue-App gelöscht wurde. Drücke den Link-Knopf auf der Hue Bridge. Wähle dann innert 30 Sekunden Senden.",
+          "data": {
+            "host": "Adresse der Hue Bridge"
+          },
+          "data_description": {
+            "host": "IPv4-Adresse oder Hostname im lokalen Netz."
+          }
+        }
+      },
+      "error": {
+        "bad_host": "Gib eine IPv4-Adresse oder einen Hostnamen ein.",
+        "link_not_pressed": "Drücke den Link-Knopf auf der Hue Bridge. Wähle dann innert 30 Sekunden Senden.",
+        "cannot_connect": "Die Hue Bridge antwortet nicht. Prüfe die Adresse.",
+        "bad_answer": "Dieses Gerät antwortet nicht wie eine Hue Bridge.",
+        "other_bridge": "Das ist eine andere Hue Bridge. Füge sie als neue Hue Bridge hinzu."
+      },
+      "abort": {
+        "already_configured": "Diese Hue Bridge ist schon gekoppelt.",
+        "reconfigure_successful": "Die Hue Bridge ist neu gekoppelt."
+      }
     }
   },
   "selector": {

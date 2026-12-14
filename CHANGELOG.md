@@ -4,6 +4,16 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-14
+### Changed
+- **Own pairing with the Hue bridge** (HACS review): the bridge no longer uses the connection or the key of the Home Assistant Hue integration. For effects with colour and speed, pair the Hue bridge once: *Loxone Light Bridge → Pair Hue bridge*, press the link button, select *Submit*. The key stays in this entry and is not in the diagnostics.
+- **Without a paired Hue bridge**, Hue lights get colour, brightness and the effect name over `light.turn_on` (no colour or speed for the effect). Before 0.6.0 this worked without pairing: pair the Hue bridge once after the update to keep colour and speed.
+- Errors of the Hue bridge are logged as warnings. The bridge then falls back to `light.turn_on`.
+### Removed
+- `hue_direct.py` (used the internal `runtime_data` of the Hue integration).
+### Tests
+- Pairing (link button, wrong address, other device, same bridge twice, pair again), effects over the own key, rooms and zones, fallback when the key is not accepted.
+
 ## [0.5.1] – 2026-12-14
 ### Changed
 - **Shared design of all apps:** a 3 px accent line (violet, magenta, orange, teal) under the page header.

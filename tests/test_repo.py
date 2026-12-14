@@ -70,7 +70,7 @@ def test_error_keys_are_translated():
     en = _en()
     src = (COMP / "config_flow.py").read_text() + (COMP / "logic" / "mapping.py").read_text()
     for key in set(re.findall(r'errors\[[^\]]+\] = "([a-z_]+)"', src)):
-        assert key in en["config"]["error"] or key in en["config_subentries"]["light"]["error"], key
+        assert key in en["config"]["error"] or any(key in sub["error"] for sub in en["config_subentries"].values()), key
     for key in set(re.findall(r'translation_key="([a-z_]+)"', (COMP / "bridge.py").read_text() + (COMP / "__init__.py").read_text())):
         assert key in en["exceptions"], key
 
@@ -117,6 +117,10 @@ def test_no_http_to_loxone():
     """Decision 2026-12: the bridge never calls the Miniserver over HTTP (password in HA, slow, IP lock)."""
     for path in COMP.rglob("*.py"):
         src = path.read_text()
+        if path.name == "hue_client.py":
+            # the only HTTP client: to the paired Hue bridge, never to the Miniserver
+            assert "CONF_MINISERVER" not in src and "miniserver" not in src.lower(), path
+            continue
         assert "aiohttp_client" not in src and "ClientSession" not in src, path
 
 

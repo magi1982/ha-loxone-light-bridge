@@ -25,7 +25,7 @@
 
 Loxone Light Bridge lets your **Loxone Miniserver switch any light in Home Assistant** – Philips Hue, Zigbee (ZHA, Zigbee2MQTT), IKEA, Shelly, WLED, Matter and every other light or light group. Home Assistant sends the state of the light back to Loxone, so the Loxone app shows the correct state.
 
-It replaces separate bridge containers such as loxHueBridge. You need no extra Docker container, no own Hue token and no extra hardware. Home Assistant already talks to your lights – the bridge only connects Loxone to them.
+It replaces separate bridge containers such as loxHueBridge. You need no extra Docker container and no extra hardware. Switching lights needs no own Hue key. Home Assistant already talks to your lights – the bridge only connects Loxone to them.
 
 > The screenshots use example data.
 
@@ -54,7 +54,7 @@ It replaces separate bridge containers such as loxHueBridge. You need no extra D
 - **Fast setup:** suggestions per room and a take-over of your loxHueBridge `config.json`.
 - **You select the transport.** UDP in both directions (recommended), or HTTP (local webhook) for commands from Loxone.
 - **State back to Loxone** over UDP, with a limit per light and no echo of Loxone's own changes.
-- **Hue effects from Loxone moods:** candle, fire, sparkle, prism and more – in the colour of the circuit and with your own speed. Two extra dimmer circuits per light, no extra key.
+- **Hue effects from Loxone moods:** candle, fire, sparkle, prism and more – in the colour of the circuit and with your own speed. Two extra dimmer circuits per light. For colour and speed, pair the Hue bridge once (link button).
 - **Loxone formats built in:** on/off, 0–100 %, RGB (`BBBGGGRRR`) and tunable white (`20BBBKKKK`). RGB for a white-only light becomes a colour temperature.
 - **Templates for Loxone Config:** one action creates the virtual output and the virtual UDP input with one command per light.
 - **Local only.** No cloud, no password for the Miniserver, sender filter on by default.
@@ -159,12 +159,24 @@ Use Hue effects such as candle, fire or sparkle in your Loxone moods. Give each 
 Default effect numbers: 10 sparkle · 20 glisten · 30 candle · 40 fire · 50 opal · 60 prism · 70 underwater · 80 cosmos · 90 sunbeam · 100 enchant. A value between two numbers takes the nearest one. Change the table in the options.
 
 - A mood sends all three values at the same time. The bridge collects them for a short time (option *Collect time for effects*, 0.2 s) and sends **one** command. The order of the values does not matter.
-- Hue lights: the bridge sends effect, colour and speed with the connection of the Home Assistant Hue integration (CLIP API v2, `effects_v2`). It needs no own key. The Hue integration itself can set only the effect name.
+- Hue lights with a paired Hue bridge: the bridge sends effect, colour and speed with its **own** Hue key (CLIP API v2, `effects_v2`). See *Pair the Hue bridge* below.
+- Hue lights without a paired Hue bridge: the bridge sets colour and brightness and then the effect name (`light.turn_on`). No colour or speed for the effect. The Hue integration of Home Assistant can set only the effect name.
 - A Hue zone or room: every light of the zone gets the effect. A light that cannot do the effect gets only colour and brightness.
 - Other lights: the bridge sets colour and brightness and then the effect name from the effect list of the light. No colour or speed for the effect.
 - Effect 0: the light shows the normal colour again. Value 0 on the colour circuit switches the light off, also with an effect.
 - Some effects use their own colours on some lights. Test your moods.
 - Tip: write the effect table into the note text of the lighting controller in Loxone Config.
+
+### Pair the Hue bridge (optional, for colour and speed)
+The bridge never uses the key or the connection of the Hue integration. For colour and speed it needs its own key:
+1. Open *Settings → Devices & services → Loxone Light Bridge*.
+2. Select **Pair Hue bridge** (next to *Add light*).
+3. Enter the IP address of the Hue bridge (Hue app → *Settings → Bridges*).
+4. Press the round link button on the Hue bridge. Then select **Submit** within 30 seconds.
+
+The key is stored only in this entry. It is not in the diagnostics. The Hue app lists it as `loxone_light_bridge#home_assistant`: delete it there to remove the access. If the address of the Hue bridge changes, select *Pair again* on the entry. The Hue bridge uses a self-signed certificate in your local network, so the bridge does not check it (like the Hue integration).
+
+If the Hue bridge does not answer or the key is deleted, the bridge logs a warning and sends the effect name with `light.turn_on`.
 
 ### Set up effects step by step
 1. **Home Assistant:** map the light or Hue zone in the bridge, for example `living_tree` (page *Light Bridge* → *Lights*). Effects need no extra mapping.
