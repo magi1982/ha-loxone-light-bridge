@@ -9,6 +9,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - **Own pairing with the Hue bridge** (HACS review): the bridge no longer uses the connection or the key of the Home Assistant Hue integration. For effects with colour and speed, pair the Hue bridge once: *Loxone Light Bridge → Pair Hue bridge*, press the link button, select *Submit*. The key stays in this entry and is not in the diagnostics.
 - **Without a paired Hue bridge**, Hue lights get colour, brightness and the effect name over `light.turn_on` (no colour or speed for the effect). Before 0.6.0 this worked without pairing: pair the Hue bridge once after the update to keep colour and speed.
 - Errors of the Hue bridge are logged as warnings. The bridge then falls back to `light.turn_on`.
+### Privacy
+- **Diagnostics** no longer contain light names, entity IDs or Loxone lines. They show only counts and settings.
+### Security
+- The action `export_loxone_templates` is registered as an admin service (admins, automations and scripts).
 ### Removed
 - `hue_direct.py` (used the internal `runtime_data` of the Hue integration).
 ### Tests

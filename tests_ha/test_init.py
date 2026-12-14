@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Context
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.loxone_light_bridge.const import DOMAIN, SERVICE_EXPORT
@@ -137,8 +137,29 @@ async def test_export_action(hass: Any, loaded: MockConfigEntry, tmp_path: Any) 
         await hass.services.async_call(DOMAIN, SERVICE_EXPORT, {"config_entry_id": "nope"}, blocking=True, return_response=True)
 
 
+async def test_export_action_admins_and_automations_only(hass: Any, loaded: MockConfigEntry, hass_read_only_user: Any) -> None:
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_EXPORT,
+            {"config_entry_id": loaded.entry_id},
+            blocking=True,
+            return_response=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+    # automations and scripts run without a user
+    result = await hass.services.async_call(
+        DOMAIN, SERVICE_EXPORT, {"config_entry_id": loaded.entry_id}, blocking=True, return_response=True, context=Context()
+    )
+    assert result["names"] == ["desk", "hall"]
+
+
 async def test_diagnostics_redact_secrets(hass: Any, loaded: MockConfigEntry) -> None:
+    loaded.runtime_data.handle_datagram(b"desk 50", MINISERVER)
+    await hass.async_block_till_done()
     diag = await async_get_config_entry_diagnostics(hass, loaded)
     text = str(diag)
     assert WEBHOOK_ID not in text and MINISERVER not in text
-    assert diag["bridge"]["mappings"][0]["name"] in {"desk", "hall"}
+    # no light names, entity IDs or Loxone lines
+    assert "name" not in diag["bridge"]["mappings"][0] and "entity_id" not in diag["bridge"]["mappings"][0]
+    assert "light." not in text

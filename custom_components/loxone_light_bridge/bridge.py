@@ -55,6 +55,7 @@ from .logic import codec, effects, protocol
 from .logic.protocol import Message, Rejected
 from .netinfo import async_resolve
 
+REDACTED = "**REDACTED**"
 LOG = logging.getLogger(__package__)
 
 VIA_UDP = "udp"
@@ -105,8 +106,8 @@ class Stats:
             "applied": self.applied,
             "feedback_sent": self.feedback,
             "rejected": dict(self.rejected),
-            "last_command": self.last_command,
-            "last_messages": list(self.last),
+            "last_command": REDACTED if self.last_command else None,
+            "last_messages": [{**m, "text": REDACTED} for m in self.last],
         }
 
 
@@ -517,10 +518,8 @@ class Bridge:
             "receive_http": bool(self.opts[OPT_RECEIVE_HTTP]),
             "feedback_udp": bool(self.opts[OPT_FEEDBACK_UDP]),
             "listening": self._receiver is not None,
-            "mappings": [
-                {"name": m.name, "entity_id": m.entity_id, "kind": m.kind, "transition": m.transition, "feedback": m.feedback}
-                for m in self.mappings.values()
-            ],
+            # no light names, entity IDs or Loxone lines: they show the rooms of the house
+            "mappings": [{"kind": m.kind, "transition": m.transition, "feedback": m.feedback} for m in self.mappings.values()],
             "hue_bridges": len(self.hue_clients),  # no address, no key
             "stats": self.stats.as_dict(),
         }

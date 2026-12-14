@@ -10,10 +10,11 @@ import voluptuous as vol
 from homeassistant.components import network
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.network import NoURLAvailableError, get_url
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from . import panel, websocket
@@ -44,10 +45,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the action that creates the Loxone Config templates."""
 
     async def _export(call: ServiceCall) -> ServiceResponse:
-        if call.context.user_id:
-            user = await hass.auth.async_get_user(call.context.user_id)
-            if user is None or not user.is_admin:
-                raise Unauthorized(context=call.context)
         entry = hass.config_entries.async_get_entry(call.data[ATTR_ENTRY])
         if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="entry_not_loaded")
@@ -58,7 +55,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             result = {**result, "saved_to": str(folder)}
         return result
 
-    hass.services.async_register(DOMAIN, SERVICE_EXPORT, _export, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)
+    # admins only; automations and scripts (no user) are allowed
+    async_register_admin_service(hass, DOMAIN, SERVICE_EXPORT, _export, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)
     websocket.async_register(hass)
     return True
 

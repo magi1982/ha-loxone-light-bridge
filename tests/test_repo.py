@@ -126,7 +126,7 @@ def test_no_http_to_loxone():
 
 def test_export_action_is_admin_only():
     src = (COMP / "__init__.py").read_text()
-    assert "user.is_admin" in src and "raise Unauthorized" in src
+    assert "async_register_admin_service(" in src and "SERVICE_EXPORT" in src
 
 
 def test_number_selectors_get_no_empty_unit():
