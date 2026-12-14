@@ -14,6 +14,7 @@ from homeassistant.components import webhook
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
@@ -482,6 +483,22 @@ class Bridge:
         self._sender.sendto(protocol.feedback_line(self.prefix, name, value))
         self.stats.feedback += 1
         self.stats.note("feedback", "sent", f"{name};{value}")
+
+    # ---------- panel
+
+    def effect_info(self, mapping: Mapping) -> dict[str, Any]:
+        """Effects of one light for the panel: names it knows, if it can do effects, the running effect and speed."""
+        state = self.hass.states.get(mapping.entity_id)
+        names = effects.light_effects(state.attributes.get("effect_list")) if state is not None else []
+        reg = er.async_get(self.hass).async_get(mapping.entity_id)
+        chan = self.channels.get(mapping.name)
+        running = effects.effect_for(chan.effect_value, self.effect_table) if chan is not None else None
+        return {
+            "effects": names,
+            "has_effects": bool(names) or (reg is not None and reg.platform == hue_direct.HUE_DOMAIN),
+            "effect": running,
+            "tempo": round(chan.speed_value) if chan is not None and chan.speed_value and running else None,
+        }
 
     # ---------- diagnostics
 

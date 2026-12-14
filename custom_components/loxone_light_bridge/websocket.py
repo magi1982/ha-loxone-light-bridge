@@ -28,7 +28,7 @@ from .const import (
     SUBENTRY_LIGHT,
     VERSION,
 )
-from .logic import codec, importer, mapping, naming, protocol
+from .logic import codec, effects, importer, mapping, naming, protocol
 
 MAX_BULK = 200
 _ENTRY = vol.All(str, vol.Length(min=1, max=64))
@@ -93,6 +93,7 @@ def _bridge_info(entry: ConfigEntry, bridge: Bridge) -> dict[str, Any]:
             "rejected": dict(bridge.stats.rejected),
             "last_command": bridge.stats.last_command,
         },
+        "effect_table": effects.table_rows(bridge.effect_table),
         "lights": [
             {
                 "subentry_id": names.get(m.name, ""),
@@ -102,6 +103,7 @@ def _bridge_info(entry: ConfigEntry, bridge: Bridge) -> dict[str, Any]:
                 "transition": m.transition,
                 "feedback": m.feedback,
                 "last_value": bridge.last_value.get(m.name),
+                **bridge.effect_info(m),
             }
             for m in sorted(bridge.mappings.values(), key=lambda x: x.name)
         ],

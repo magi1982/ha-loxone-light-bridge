@@ -74,6 +74,7 @@ async def async_build_templates(hass: HomeAssistant, entry: LoxoneLightBridgeCon
     """The three templates for Loxone Config: HTTP output, UDP output, UDP input."""
     bridge = entry.runtime_data
     names = list(bridge.mappings)
+    fx_names = [m.name for m in bridge.mappings.values() if bridge.effect_info(m)["has_effects"]]
     host = bridge.listen_host or await network.async_get_source_ip(hass)
     try:
         base_url = get_url(hass, allow_external=False, allow_cloud=False, prefer_external=False)
@@ -86,8 +87,10 @@ async def async_build_templates(hass: HomeAssistant, entry: LoxoneLightBridgeCon
         "names": names,
         "base_url": base_url,
         "webhook_path": f"/api/webhook/{bridge.webhook_id}",
-        "virtual_out_http_xml": templates.virtual_out_http(title, base_url, bridge.webhook_id, names),
-        "virtual_out_udp_xml": templates.virtual_out_udp(title, str(host), int(bridge.opts[OPT_RECEIVE_PORT]), bridge.prefix, names),
+        "virtual_out_http_xml": templates.virtual_out_http(title, base_url, bridge.webhook_id, names, fx_names),
+        "virtual_out_udp_xml": templates.virtual_out_udp(
+            title, str(host), int(bridge.opts[OPT_RECEIVE_PORT]), bridge.prefix, names, fx_names
+        ),
         "virtual_in_udp_xml": templates.virtual_in_udp(
             title, int(bridge.opts[OPT_FEEDBACK_PORT]), bridge.prefix, names, str(entry.data[CONF_MINISERVER])
         ),

@@ -99,6 +99,15 @@ def test_virtual_out_udp_and_in_udp():
     assert inp.find("VirtualInUdpCmd").get("Check") == "LB;desk;\\v"
 
 
+def test_templates_with_effects():
+    udp = _parse(templates.virtual_out_udp("Light Bridge", "192.0.2.20", 7010, "LB", ["hall", "desk"], ["desk"]))
+    assert [c.get("CmdOn") for c in udp.findall("VirtualOutCmd")] == ["LB;desk;<v>", "LB;desk#fx;<v>", "LB;desk#tempo;<v>", "LB;hall;<v>"]
+    http = _parse(templates.virtual_out_http("Light Bridge", "http://h", "abc", ["desk"], ["desk", "unknown"]))
+    cmds = [c.get("CmdOn") for c in http.findall("VirtualOutCmd")]
+    assert cmds == ["/api/webhook/abc?n=desk&v=<v>", "/api/webhook/abc?n=desk%23fx&v=<v>", "/api/webhook/abc?n=desk%23tempo&v=<v>"]
+    assert protocol.parse_webhook({"n": "desk#fx", "v": "30"})[0].name == "desk#fx"  # %23 arrives decoded
+
+
 def test_templates_escape_quotes():
     xml = templates.virtual_out_http('A "B" <C>', "http://h", "id", [])
     assert _parse(xml).get("Title") == 'A "B" <C>'
