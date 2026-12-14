@@ -4,13 +4,13 @@
 "use strict";
 
 const DOMAIN = "loxone_light_bridge";
-const VERSION = "0.5.0";
+const VERSION = "0.5.1";
 
 /* ---------- texts (one meaning per word, short sentences) ---------- */
 const T = {
   en: {
     title: "Light Bridge", sub: "Loxone ↔ Home Assistant lights",
-    tab_overview: "Overview", tab_lights: "Lights", tab_log: "Log", tab_loxone: "Loxone",
+    tab_overview: "Overview", tab_lights: "Lights", tab_log: "History", details: "Details", tab_loxone: "Loxone",
     miniserver: "Miniserver", loading: "Loading…", none_loaded: "No Loxone Light Bridge is loaded.",
     none_loaded_hint: "Add the integration in Settings → Devices & services.",
     k_lights: "Lights", k_received: "Received", k_applied: "Applied", k_sent: "To Loxone", k_rejected: "Rejected",
@@ -62,7 +62,7 @@ const T = {
   },
   de: {
     title: "Light Bridge", sub: "Loxone ↔ Lampen in Home Assistant",
-    tab_overview: "Übersicht", tab_lights: "Lampen", tab_log: "Protokoll", tab_loxone: "Loxone",
+    tab_overview: "Übersicht", tab_lights: "Lampen", tab_log: "Verlauf", details: "Details", tab_loxone: "Loxone",
     miniserver: "Miniserver", loading: "Lädt…", none_loaded: "Keine Loxone Light Bridge ist geladen.",
     none_loaded_hint: "Füge die Integration unter Einstellungen → Geräte & Dienste hinzu.",
     k_lights: "Lampen", k_received: "Empfangen", k_applied: "Ausgeführt", k_sent: "An Loxone", k_rejected: "Abgelehnt",
@@ -172,6 +172,16 @@ display:block;min-height:100vh;background:var(--bg);color:var(--text);font-famil
 .tabs{display:flex;gap:2px;overflow-x:auto;max-width:1150px;margin:0 auto;padding:0 8px;scrollbar-width:none}
 .tabs button{display:inline-flex;align-items:center;gap:6px;background:none;border:none;border-bottom:2px solid transparent;color:var(--sec);padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .tabs button.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:500}
+/* shared design (2026-12-14): 3 px accent line under the app header; tabs at the bottom up to 870 px */
+.appbar::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--n-violet),var(--n-mag),var(--n-orange),var(--n-teal));pointer-events:none}
+.ldet{margin-top:4px}.ldet summary{cursor:pointer;color:var(--sec);font-size:12px;min-height:24px;display:inline-flex;align-items:center}
+@media (max-width:870px){
+  :host{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:none;margin:0;padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:0;background:var(--card);border-top:1px solid var(--div);overflow:visible}
+  .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:12px;padding:6px 2px!important;border-bottom:0;border-radius:10px;min-height:52px}
+  .tabs button .ic{display:inline-flex!important}
+  .tabs button.active{border-bottom:0}
+}
 main{max-width:1150px;margin:0 auto;padding:14px 14px 40px}
 .card{background:var(--card);border-radius:12px;box-shadow:var(--ha-card-box-shadow,0 1px 2px rgba(0,0,0,.12));padding:16px;margin-bottom:12px;min-width:0}
 :host([dark]) .card,:host([dark]) .kpi{box-shadow:none;border:1px solid var(--div)}
@@ -490,11 +500,11 @@ class LoxoneLightBridgePanel extends HTMLElement {
                 ? `<span class="confirm">${esc(this.t("really_delete"))}<button class="b sm no" data-a="del-yes" data-id="${esc(l.subentry_id)}">${esc(this.t("yes"))}</button><button class="b sm" data-a="del-no">${esc(this.t("no"))}</button></span>`
                 : `<button class="b sm" data-a="edit" data-id="${esc(l.subentry_id)}">${ic("edit")}${esc(this.t("edit"))}</button><button class="b sm icon no" data-a="del" data-id="${esc(l.subentry_id)}" aria-label="${esc(this.t("delete"))}" title="${esc(this.t("delete"))}">${ic("trash")}</button>`;
             return `<div class="row" style="--lc:${lk.on ? lk.color : "var(--chip)"}"><span class="dot"></span><div class="grow"><div class="nm" style="white-space:normal;overflow-wrap:anywhere">${esc(lk.name)}</div>
-              <div class="meta"><span class="pill mono" style="--c:var(--n-cyan)">${esc(l.name)}</span>${area ? `<span class="pill">${esc(area)}</span>` : ""}
-              <span class="pill" style="--c:var(--n-violet)">${esc(this.kindLabel(l.kind))}</span><span class="pill">${esc(this.t("transition"))} ${esc(l.transition)} ${esc(this.t("s"))}</span>
-              ${l.feedback ? `<span class="pill" style="--c:var(--n-lime)">${esc(this.t("feedback"))}</span>` : ""}</div>
+              <div class="meta"><span class="pill mono" style="--c:var(--n-cyan)">${esc(l.name)}</span><span class="pill" style="--c:var(--n-violet)">${esc(this.kindLabel(l.kind))}</span></div>
+              <details class="ldet"><summary>${esc(this.t("details"))}</summary>
+              <div class="lv">${area ? `${esc(area)} · ` : ""}${esc(this.t("transition"))} ${esc(l.transition)} ${esc(this.t("s"))}${l.feedback ? ` · ${esc(this.t("feedback"))}` : ""}</div>
               ${l.has_effects ? `<div class="lv" style="margin-top:4px">${esc(this.t(l.effects && l.effects.length ? "fx_names" : "fx_hue"))}${l.effects && l.effects.length ? `: <span class="mono">${esc(l.effects.join(", "))}</span>` : ""}</div>` : ""}
-              <div class="mono" style="color:var(--sec);margin-top:2px">${esc(l.entity_id)}</div></div><div class="acts">${del}</div></div>`;
+              <div class="mono" style="color:var(--sec);margin-top:2px">${esc(l.entity_id)}</div></details></div><div class="acts">${del}</div></div>`;
           })
           .join("")
       : `<div class="empty">${esc(b.lights.length ? "–" : this.t("no_lights"))}</div>`;

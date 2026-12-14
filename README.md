@@ -49,7 +49,7 @@ It replaces separate bridge containers such as loxHueBridge. You need no extra D
   <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
 </p>
 
-- **Own page in the sidebar** – overview with live tiles, lights, log and a Loxone guide. Light and dark, German and English, works on the phone.
+- **Own page in the sidebar** – overview with live tiles, lights, history and a Loxone guide. Light and dark, German and English, works on the phone.
 - **Every light in Home Assistant**, not only Hue. Light groups work too.
 - **Fast setup:** suggestions per room and a take-over of your loxHueBridge `config.json`.
 - **You select the transport.** UDP in both directions (recommended), or HTTP (local webhook) for commands from Loxone.
@@ -99,7 +99,7 @@ After the setup, **Light Bridge** appears in the sidebar (administrators only).
 |---|---|
 | **Overview** | Counters, the active transports and a live tile for every light: real colour, last value from Loxone, buttons *On*, *Off* and *Send to Loxone*. |
 | **Lights** | Search, filter by room, add, change and delete lights. **Suggestions per room** add many lights at once. **Take over from loxHueBridge** reads its `config.json`. |
-| **Log** | The last 100 messages: commands, states, rejected messages and tests. |
+| **History** | The last 100 messages: commands, states, rejected messages and tests. |
 | **Loxone** | The three steps for Loxone Config: addresses, commands, copy buttons and the templates as downloads. |
 
 ## Add your lights
@@ -175,7 +175,7 @@ Default effect numbers: 10 sparkle · 20 glisten · 30 candle · 40 fire · 50 o
 3. **Loxone Config – lighting controller:** set two free circuits to the type **Dimmer**, for example *Tree effect* and *Tree speed*. Connect their outputs to the two commands.
 4. **Moods:** set the values in each mood. Effect 0 = normal light. Example mood *Christmas*: colour circuit warm white 100 %, effect 10 (sparkle), speed 30.
 5. **Note text:** write the effect table into the note text of the lighting controller, so that everybody knows the numbers.
-6. **Test:** select the mood. The log on the *Light Bridge* page shows every value from Loxone (`living_tree#fx;10`).
+6. **Test:** select the mood. The *History* tab on the *Light Bridge* page shows every value from Loxone (`living_tree#fx;10`).
 
 **On the Light Bridge page:** the tab *Loxone* has a card *Effects*. It shows which number starts which effect and tests an effect with one button. *Commands per light* and the templates contain the `#fx` and `#tempo` commands of every light with effects. The tile on *Overview* shows the running effect and its speed.
 
