@@ -4,7 +4,7 @@
 "use strict";
 
 const DOMAIN = "loxone_light_bridge";
-const VERSION = "0.4.1";
+const VERSION = "0.5.0";
 
 /* ---------- texts (one meaning per word, short sentences) ---------- */
 const T = {
@@ -13,7 +13,7 @@ const T = {
     tab_overview: "Overview", tab_lights: "Lights", tab_log: "Log", tab_loxone: "Loxone",
     miniserver: "Miniserver", loading: "Loading…", none_loaded: "No Loxone Light Bridge is loaded.",
     none_loaded_hint: "Add the integration in Settings → Devices & services.",
-    k_lights: "Lights", k_received: "Received", k_applied: "Applied", k_sent: "Sent to Loxone", k_rejected: "Rejected",
+    k_lights: "Lights", k_received: "Received", k_applied: "Applied", k_sent: "To Loxone", k_rejected: "Rejected",
     connection: "Connection", change: "Change",
     t_udp_in: "Commands over UDP", t_http_in: "Commands over HTTP", t_udp_out: "States to Loxone (UDP)",
     on: "On", off: "Off", unavailable: "Not reachable", port: "port",
@@ -54,13 +54,18 @@ const T = {
     r_other_sender: "other sender", r_unknown_name: "unknown name", r_other_prefix: "other prefix", r_bad_value: "bad value",
     r_bad_format: "bad format", r_bad_name: "bad name", r_too_big: "too big", r_missing_light: "light missing",
     ago_s: "s ago", ago_m: "min ago", ago_h: "h ago", menu: "Menu", refresh: "Refresh", lights_n: "lights",
+    effect: "Effect", tempo: "Speed", fx_title: "Effects", fx_names: "Effects", fx_hue: "Hue effects",
+    fx_hint: "Loxone sends the effect as a number with <name>#fx and the speed (1 to 100) with <name>#tempo. 0 stops the effect.",
+    fx_table: "Numbers and effects", fx_value: "Value", fx_light: "Light", fx_none: "No effect", fx_test: "Test effect",
+    fx_started: "Effect sent", fx_stopped: "Effect stopped", fx_failed: "The effect was not sent. Check that the light is reachable.",
+    fx_no_lights: "No light can show effects yet. Hue lights with effects show up here.", fx_go_lights: "Open lights",
   },
   de: {
     title: "Light Bridge", sub: "Loxone ↔ Lampen in Home Assistant",
     tab_overview: "Übersicht", tab_lights: "Lampen", tab_log: "Protokoll", tab_loxone: "Loxone",
     miniserver: "Miniserver", loading: "Lädt…", none_loaded: "Keine Loxone Light Bridge ist geladen.",
     none_loaded_hint: "Füge die Integration unter Einstellungen → Geräte & Dienste hinzu.",
-    k_lights: "Lampen", k_received: "Empfangen", k_applied: "Ausgeführt", k_sent: "An Loxone gesendet", k_rejected: "Abgelehnt",
+    k_lights: "Lampen", k_received: "Empfangen", k_applied: "Ausgeführt", k_sent: "An Loxone", k_rejected: "Abgelehnt",
     connection: "Verbindung", change: "Ändern",
     t_udp_in: "Befehle über UDP", t_http_in: "Befehle über HTTP", t_udp_out: "Zustände an Loxone (UDP)",
     on: "Ein", off: "Aus", unavailable: "Nicht erreichbar", port: "Port",
@@ -101,6 +106,11 @@ const T = {
     r_other_sender: "anderer Absender", r_unknown_name: "unbekannter Name", r_other_prefix: "anderes Präfix", r_bad_value: "falscher Wert",
     r_bad_format: "falsches Format", r_bad_name: "falscher Name", r_too_big: "zu gross", r_missing_light: "Lampe fehlt",
     ago_s: "s her", ago_m: "Min. her", ago_h: "Std. her", menu: "Menü", refresh: "Aktualisieren", lights_n: "Lampen",
+    effect: "Effekt", tempo: "Tempo", fx_title: "Effekte", fx_names: "Effekte", fx_hue: "Hue-Effekte",
+    fx_hint: "Loxone sendet den Effekt als Zahl mit <name>#fx und das Tempo (1 bis 100) mit <name>#tempo. 0 stoppt den Effekt.",
+    fx_table: "Zahlen und Effekte", fx_value: "Wert", fx_light: "Lampe", fx_none: "Kein Effekt", fx_test: "Effekt testen",
+    fx_started: "Effekt gesendet", fx_stopped: "Effekt gestoppt", fx_failed: "Der Effekt wurde nicht gesendet. Prüfe, ob die Lampe erreichbar ist.",
+    fx_no_lights: "Noch keine Lampe kann Effekte. Hue-Lampen mit Effekten erscheinen hier.", fx_go_lights: "Zu den Lampen",
   },
 };
 
@@ -150,7 +160,7 @@ const CSS = `
 :host{--primary:var(--primary-color,#03a9f4);--bg:var(--primary-background-color,#fafafa);--card:var(--card-background-color,var(--ha-card-background,#fff));
 --text:var(--primary-text-color,#212121);--sec:var(--secondary-text-color,#727272);--div:var(--divider-color,rgba(0,0,0,.12));
 --chip:color-mix(in srgb,var(--text) 6%,var(--card));--ok:#43a047;--warn:#ffa000;--err:var(--error-color,#db4437);
---n-cyan:#009fd1;--n-mag:#e0008f;--n-lime:#1fae2c;--n-orange:#f57200;--n-violet:#8a2be2;--n-yellow:#c99700;--n-red:#e8173a;--n-teal:#00a38c;--n-blue:#2f6bff;--nglow:none;
+--n-cyan:#007ea6;--n-mag:#c2007b;--n-lime:#16801f;--n-orange:#b85400;--n-violet:#7a22d4;--n-yellow:#8a6800;--n-red:#d1102f;--n-teal:#00806e;--n-blue:#2f5fe0;--nglow:none;
 display:block;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,"Segoe UI",sans-serif);font-size:14px;line-height:1.45}
 :host([dark]){--n-cyan:#00e5ff;--n-mag:#ff2bd6;--n-lime:#39ff6a;--n-orange:#ff9a1f;--n-violet:#b86bff;--n-yellow:#ffe14d;--n-red:#ff4d6d;--n-teal:#1de9b6;--n-blue:#4d8dff;--nglow:0 0 12px}
 *{box-sizing:border-box}
@@ -269,6 +279,9 @@ class LoxoneLightBridgePanel extends HTMLElement {
     this.confirmDel = "";
     this.dlg = null;
     this._timer = null;
+    this.fxLight = "";
+    this.fxVal = "0";
+    this.fxBusy = false;
   }
 
   set hass(h) {
@@ -445,9 +458,10 @@ class LoxoneLightBridgePanel extends HTMLElement {
       <div class="st">${esc(lk.txt)}</div></div></div>
       <div class="lv"><span class="pill mono" style="--c:var(--n-cyan)">${esc(l.name)}</span></div>
       <div class="lv">${esc(this.t("last_from_lox"))}: <span class="mono">${esc(l.last_value != null ? l.last_value : this.t("never"))}</span></div>
-      <div class="tfoot"><button class="b sm" data-a="test" data-n="${esc(l.name)}" data-val="${onVal}" ${lk.na ? "disabled" : ""}>${ic("power")}${esc(this.t("btn_on"))}</button>
+      ${l.effect ? `<div class="lv">${esc(this.t("effect"))}: <span class="mono">${esc(l.effect)}</span>${l.tempo ? ` · ${esc(this.t("tempo"))} ${esc(l.tempo)}` : ""}</div>` : ""}
+      <div class="tfoot"><button class="b sm" data-a="test" data-n="${esc(l.name)}" data-val="${onVal}" ${lk.na ? "disabled" : ""}>${esc(this.t("btn_on"))}</button>
       <button class="b sm" data-a="test" data-n="${esc(l.name)}" data-val="0" ${lk.na ? "disabled" : ""}>${esc(this.t("btn_off"))}</button><span class="spc"></span>
-      <button class="b sm ghost" data-a="send" data-n="${esc(l.name)}" title="${esc(this.t("btn_send"))}" ${!this.bridge.transport.feedback_udp || lk.na ? "disabled" : ""}>${ic("send")}Loxone</button></div></div>`;
+      <button class="b sm ghost" data-a="send" data-n="${esc(l.name)}" ${!this.bridge.transport.feedback_udp || lk.na ? "disabled" : ""}>${ic("send")}${esc(this.t("btn_send"))}</button></div></div>`;
   }
 
   kindLabel(k) {
@@ -478,6 +492,7 @@ class LoxoneLightBridgePanel extends HTMLElement {
               <div class="meta"><span class="pill mono" style="--c:var(--n-cyan)">${esc(l.name)}</span>${area ? `<span class="pill">${esc(area)}</span>` : ""}
               <span class="pill" style="--c:var(--n-violet)">${esc(this.kindLabel(l.kind))}</span><span class="pill">${esc(this.t("transition"))} ${esc(l.transition)} ${esc(this.t("s"))}</span>
               ${l.feedback ? `<span class="pill" style="--c:var(--n-lime)">${esc(this.t("feedback"))}</span>` : ""}</div>
+              ${l.has_effects ? `<div class="lv" style="margin-top:4px">${esc(this.t(l.effects && l.effects.length ? "fx_names" : "fx_hue"))}${l.effects && l.effects.length ? `: <span class="mono">${esc(l.effects.join(", "))}</span>` : ""}</div>` : ""}
               <div class="mono" style="color:var(--sec);margin-top:2px">${esc(l.entity_id)}</div></div><div class="acts">${del}</div></div>`;
           })
           .join("")
@@ -605,7 +620,12 @@ class LoxoneLightBridgePanel extends HTMLElement {
           .map((l) => {
             const out = `${b.prefix};${l.name};<v>`;
             const inn = `${b.prefix};${l.name};\\v`;
-            return `<tr><td class="mono">${esc(l.name)}</td>${tr.receive_udp ? `<td class="mono sec2">${esc(out)}</td><td>${cp(out)}</td>` : ""}${tr.feedback_udp ? `<td class="mono sec2">${esc(inn)}</td><td>${cp(inn)}</td>` : ""}</tr>`;
+            const row = `<tr><td class="mono">${esc(l.name)}</td>${tr.receive_udp ? `<td class="mono sec2">${esc(out)}</td><td>${cp(out)}</td>` : ""}${tr.feedback_udp ? `<td class="mono sec2">${esc(inn)}</td><td>${cp(inn)}</td>` : ""}</tr>`;
+            const fx = (ch) => {
+              const cmd = `${b.prefix};${l.name}#${ch};<v>`;
+              return `<tr><td class="mono">${esc(l.name)}#${ch}</td>${tr.receive_udp ? `<td class="mono sec2">${esc(cmd)}</td><td>${cp(cmd)}</td>` : ""}${tr.feedback_udp ? "<td></td><td></td>" : ""}</tr>`;
+            };
+            return row + (l.has_effects ? fx("fx") + fx("tempo") : "");
           })
           .join("")}</table></div></div>`
       : "";
@@ -613,7 +633,47 @@ class LoxoneLightBridgePanel extends HTMLElement {
     return `<div class="card"><p class="hint">${esc(this.t("lx_intro"))}</p><div class="steps">
       ${step(1, "var(--n-cyan)", this.t("lx_step1"), step1 || `<p class="hint">${esc(this.t("lx_off"))}</p>`)}
       ${step(2, "var(--n-lime)", this.t("lx_step2"), step2)}
-      ${step(3, "var(--n-mag)", this.t("lx_step3"), `<p style="margin:0 0 6px">${esc(this.t("lx_import_steps"))}</p><p class="hint">${esc(this.t("lx_check_import"))}</p>`)}</div></div>${per}`;
+      ${step(3, "var(--n-mag)", this.t("lx_step3"), `<p style="margin:0 0 6px">${esc(this.t("lx_import_steps"))}</p><p class="hint">${esc(this.t("lx_check_import"))}</p>`)}</div></div>${this.view_effects(b)}${per}`;
+  }
+
+  /* ---------- effects: table value → effect and one test ---------- */
+  fxLights(b) {
+    return b.lights.filter((l) => l.has_effects);
+  }
+  fxChoices(b, l) {
+    const rows = b.effect_table || [];
+    const known = (l && l.effects) || [];
+    const fit = rows.filter((r) => known.includes(r.effect));
+    return fit.length ? fit : rows;
+  }
+  view_effects(b) {
+    const rows = b.effect_table || [];
+    const lights = this.fxLights(b);
+    const table = `<details style="margin-top:8px"><summary><span>${esc(this.t("fx_table"))} (${rows.length})</span></summary><div class="ptwrap"><table class="ptab">
+      <tr class="hd"><td>${esc(this.t("fx_value"))}</td><td>${esc(this.t("effect"))}</td></tr>${rows
+        .map((r) => `<tr><td class="mono">${esc(r.value)}</td><td class="mono">${esc(r.effect)}</td></tr>`)
+        .join("")}</table></div></details>`;
+    let form;
+    if (!lights.length) {
+      form = `<p class="hint" style="margin-top:12px">${esc(this.t("fx_no_lights"))}</p><div class="bs"><button class="b ghost" data-a="tab" data-v="lights">${ic("list")}${esc(this.t("fx_go_lights"))}</button></div>`;
+    } else {
+      const cur = lights.find((l) => l.name === this.fxLight) || lights[0];
+      const choices = this.fxChoices(b, cur);
+      const val = choices.some((r) => String(r.value) === String(this.fxVal)) ? String(this.fxVal) : "0";
+      const lightField =
+        lights.length > 1
+          ? `<div class="field"><label for="fx-light">${esc(this.t("fx_light"))}</label><select id="fx-light" data-a="fx-light">${lights
+              .map((l) => `<option value="${esc(l.name)}" ${l === cur ? "selected" : ""}>${esc(this.look(l.entity_id).name)}</option>`)
+              .join("")}</select></div>`
+          : `<div class="field"><label>${esc(this.t("fx_light"))}</label><div>${esc(this.look(cur.entity_id).name)}</div></div>`;
+      form = `<div style="margin-top:12px">${lightField}
+        <div class="field"><label for="fx-val">${esc(this.t("effect"))}</label><select id="fx-val" data-a="fx-val"><option value="0">${esc(this.t("fx_none"))}</option>${choices
+          .map((r) => `<option value="${esc(r.value)}" ${String(r.value) === val ? "selected" : ""}>${esc(r.effect)} (${esc(r.value)})</option>`)
+          .join("")}</select></div>
+        <div class="bs"><button class="b p" data-a="fx-test" data-n="${esc(cur.name)}" ${this.fxBusy ? "disabled" : ""}>${ic("wand")}${esc(this.t("fx_test"))}</button></div></div>`;
+    }
+    return `<div class="card"><h2>${ic("wand")}${esc(this.t("fx_title"))}<span class="spc"></span><button class="b sm ghost" data-a="options">${ic("gear")}${esc(this.t("change"))}</button></h2>
+      <p class="hint">${esc(this.t("fx_hint"))}</p>${table}${form}</div>`;
   }
 
   async loadTemplates(entry) {
@@ -745,6 +805,15 @@ class LoxoneLightBridgePanel extends HTMLElement {
       const r = await this.ws("test", { entry_id: b.entry_id, name: el.dataset.n, value: el.dataset.val }).catch(() => ({ ok: false }));
       this.toast(r.ok ? this.t("switched") : this.t("failed"));
       setTimeout(() => this.load(true), 600);
+    } else if (a === "fx-test") {
+      const sel = this.shadowRoot.getElementById("fx-val");
+      const value = sel ? sel.value : "0";
+      this.fxBusy = true;
+      el.disabled = true;
+      const r = await this.ws("test", { entry_id: b.entry_id, name: `${el.dataset.n}#fx`, value }).catch(() => ({ ok: false }));
+      this.fxBusy = false;
+      el.disabled = false;
+      this.toast(r.ok ? this.t(value === "0" ? "fx_stopped" : "fx_started") : this.t("fx_failed"));
     } else if (a === "send") {
       const r = await this.ws("send_state", { entry_id: b.entry_id, name: el.dataset.n }).catch(() => ({ ok: false }));
       this.toast(r.ok ? `${this.t("sent")}: ${r.value}` : this.t("failed"));
@@ -864,6 +933,12 @@ class LoxoneLightBridgePanel extends HTMLElement {
         this.dlg.name = el.value ? slug(area, n) : "";
       }
       this.renderDialog();
+    } else if (a === "fx-light") {
+      this.fxLight = el.value;
+      this.fxVal = "0";
+      this.renderMain();
+    } else if (a === "fx-val") {
+      this.fxVal = el.value;
     } else if (a === "f-kind") {
       this.dlg.kind = el.value;
       this.renderDialog();

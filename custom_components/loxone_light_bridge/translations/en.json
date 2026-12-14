@@ -39,7 +39,7 @@
       }
     },
     "error": {
-      "bad_miniserver": "Enter a valid IPv4 address, for example 192.168.1.77.",
+      "bad_miniserver": "Enter a valid IPv4 address, for example 192.0.2.10.",
       "bad_prefix": "Use 1 to 10 letters, digits, - or _.",
       "no_receiver": "Select at least one way to receive commands: UDP or HTTP.",
       "bad_listen": "Select an address from the list.",

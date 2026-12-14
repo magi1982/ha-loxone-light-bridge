@@ -177,6 +177,8 @@ Default effect numbers: 10 sparkle · 20 glisten · 30 candle · 40 fire · 50 o
 5. **Note text:** write the effect table into the note text of the lighting controller, so that everybody knows the numbers.
 6. **Test:** select the mood. The log on the *Light Bridge* page shows every value from Loxone (`living_tree#fx;10`).
 
+**On the Light Bridge page:** the tab *Loxone* has a card *Effects*. It shows which number starts which effect and tests an effect with one button. *Commands per light* and the templates contain the `#fx` and `#tempo` commands of every light with effects. The tile on *Overview* shows the running effect and its speed.
+
 Good to know:
 - Use `<v.0>`, not `<v>`. Loxone sends big values with `<v>` in exponent format and loses digits.
 - Not every light can do every effect. Filament lamps can only do candle. In a mixed zone, the lights without the effect show only the colour.

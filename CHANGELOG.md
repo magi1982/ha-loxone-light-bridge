@@ -3,6 +3,20 @@
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.5.0] – 2026-12-14
+### Added
+- **Effects in the page:** a new card *Effects* on the Loxone tab shows which number starts which effect and tests an effect with one button.
+- The light tile shows the running effect and its speed. The Lights tab shows the effects each light knows.
+- *Commands per light* and the Loxone templates (UDP and HTTP output) now contain `<name>#fx` and `<name>#tempo` for lights with effects. The HTTP template writes `#` as `%23`.
+### Changed
+- Light mode: darker accent colours for text, so that it is easy to read (contrast 4.5:1).
+- Tile buttons: "Send to Loxone" instead of "Loxone"; "On" without icon, like "Off". Short label "To Loxone" for the sent counter.
+- Example address in the setup dialog is now a documentation address (192.0.2.10).
+### Security
+- The new state fields are read only and need an administrator, like all commands of the page. No new command, no new port.
+### Tests
+- Effect data in the websocket state, effect commands in both templates, `%23` in the HTTP template.
 ### Docs
 - README (English and German): effects step by step, a new section *Set up effects with Claude (Loxone Config MCP)* with an example prompt, a highlight, a limit and an FAQ entry.
 - `llms.txt`: effects and the Claude setup.
