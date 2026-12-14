@@ -1,0 +1,34 @@
+# Local checks before each commit (template from claude-agents).
+# Set up: pip install pre-commit && pre-commit install
+# Update the versions with "pre-commit autoupdate" (Dependabot cannot do this).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+        args: ["--check"]
+
+  # Swiss German texts: "ss", never the sharp s. The name converters (slug in panel.js, naming.py) map it on purpose.
+  - repo: local
+    hooks:
+      - id: no-sharp-s
+        name: Swiss spelling (ss, no sharp s)
+        language: pygrep
+        entry: '(?<!\u201e)[\xdf\u1e9e]'
+        types: [text]
+        exclude: '(panel\.js|naming\.py|test_naming_importer\.py)$'

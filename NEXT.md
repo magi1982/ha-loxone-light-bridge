@@ -29,7 +29,17 @@
 ## 0.4.0 – built (2026-12-11): effects with colour and speed
 - `<name>#fx` / `<name>#tempo`, collect window, Hue CLIP v2 `effects_v2` through the connection of the Hue integration, fallback to the effect name.
 - Test at the maintainer's house: candle/fire with own colour, speed, zone with lights that cannot do effects, mood change (order of values), effect 0.
-- Ideas: show effect and speed in the panel tile; Loxone templates with `#fx` / `#tempo` commands; effect list per light in the Lights tab.
+- Ideas: show effect and speed in the panel tile; Loxone templates with `#fx` / `#tempo` commands; effect list per light in the Lights tab. → built in 0.5.0.
+
+## 0.5.0 – built (2026-12-14): effects in the page
+- Card *Effects* (Loxone tab: table + test), effect line in the tile, effect names in the Lights tab, `#fx`/`#tempo` in *Commands per light* and the templates. Spec: `specs/hue-effekte-panel.md`.
+
+## Proposals from the check of 2026-12-14 (not built, wait for "mach es")
+- Page on the shared HA design system of the agent team (one card, tile, list and button type; no neon glow; tokens instead of fixed colours and sizes). Big change, own branch.
+- Commands with `<v.0>` instead of `<v>` in the page and the templates, as the README says (big values in exponent format lose digits). Check with a real import first.
+- Entity ids and Loxone names behind "Details" in the Lights tab; at most 2 pills per row.
+- Tests for the effect paths without colour, timer/unload, `all#fx`, fallback "off" (see tester report).
+- An old colour value comes back with a later `#fx` value (colour_value is never cleared). Decide the wanted behaviour.
 
 ## Open questions
 - Verify the Loxone template XML format with a real import.

@@ -39,7 +39,7 @@
       }
     },
     "error": {
-      "bad_miniserver": "Gib eine gültige IPv4-Adresse ein, zum Beispiel 192.168.1.77.",
+      "bad_miniserver": "Gib eine gültige IPv4-Adresse ein, zum Beispiel 192.0.2.10.",
       "bad_prefix": "Nimm 1 bis 10 Buchstaben, Ziffern, - oder _.",
       "no_receiver": "Wähle mindestens einen Weg für Befehle: UDP oder HTTP.",
       "bad_listen": "Wähle eine Adresse aus der Liste.",

@@ -8,3 +8,15 @@ __pycache__/
 *.local.*
 captures/
 CLAUDE.local.md
+# from claude-agents (agenten-team): private and local files
+.claude/settings.local.json
+.claude/agenten-lauf.json
+.env.*
+!.env.example
+secrets.yaml
+*.pem
+*.key
+*.log
+.coverage
+coverage/
+htmlcov/

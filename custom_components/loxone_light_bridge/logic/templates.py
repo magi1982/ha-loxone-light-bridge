@@ -22,16 +22,26 @@ def _names(names: Iterable[str]) -> list[str]:
     return sorted(dict.fromkeys(names))
 
 
-def virtual_out_http(title: str, base_url: str, webhook_id: str, names: Iterable[str]) -> str:
-    """Virtual output (HTTP) with one analog command per mapping: GET /api/webhook/<id>?n=<name>&v=<v>."""
+def _out_names(names: Iterable[str], fx_names: Iterable[str]) -> list[str]:
+    """Command names of a virtual output: every light, plus ``<name>#fx`` and ``<name>#tempo`` for lights with effects."""
+    out = _names(names)
+    fx = set(fx_names)
+    return [x for name in out for x in ([name, f"{name}#fx", f"{name}#tempo"] if name in fx else [name])]
+
+
+def virtual_out_http(title: str, base_url: str, webhook_id: str, names: Iterable[str], fx_names: Iterable[str] = ()) -> str:
+    """Virtual output (HTTP) with one analog command per mapping: GET /api/webhook/<id>?n=<name>&v=<v>.
+
+    Lights in ``fx_names`` get two more commands (effect and speed). ``#`` is written as ``%23``: in a URL it starts a fragment.
+    """
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         f'<VirtualOut Title={_a(title)} Comment="Loxone Light Bridge" Address={_a(base_url.rstrip("/"))} '
         'CmdInit="" CloseAfterSend="true" CmdSep="">',
         f'\t<Info templateType="3" minVersion="{MIN_VERSION}"/>',
     ]
-    for name in _names(names):
-        cmd = f"/api/webhook/{webhook_id}?n={name}&v=<v>"
+    for name in _out_names(names, fx_names):
+        cmd = f"/api/webhook/{webhook_id}?n={name.replace('#', '%23')}&v=<v>"
         lines.append(
             f'\t<VirtualOutCmd Title={_a(name)} Comment="" CmdOnMethod="GET" CmdOn={_a(cmd)} CmdOnHTTP="" CmdOnPost="" '
             'CmdOffMethod="GET" CmdOff="" CmdOffHTTP="" CmdOffPost="" CmdAnswer="" HintText="" Analog="true" Repeat="0" RepeatRate="0"/>'
@@ -40,15 +50,15 @@ def virtual_out_http(title: str, base_url: str, webhook_id: str, names: Iterable
     return "\n".join(lines) + "\n"
 
 
-def virtual_out_udp(title: str, host: str, port: int, prefix: str, names: Iterable[str]) -> str:
-    """Virtual output (UDP) with one analog command per mapping: <prefix>;<name>;<v>."""
+def virtual_out_udp(title: str, host: str, port: int, prefix: str, names: Iterable[str], fx_names: Iterable[str] = ()) -> str:
+    """Virtual output (UDP) with one analog command per mapping: <prefix>;<name>;<v>. Lights in ``fx_names`` also get #fx and #tempo."""
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         f'<VirtualOut Title={_a(title)} Comment="Loxone Light Bridge" Address={_a(f"/dev/udp/{host}/{int(port)}")} '
         'CmdInit="" CloseAfterSend="true" CmdSep="">',
         f'\t<Info templateType="3" minVersion="{MIN_VERSION}"/>',
     ]
-    for name in _names(names):
+    for name in _out_names(names, fx_names):
         cmd = f"{prefix};{name};<v>"
         lines.append(
             f'\t<VirtualOutCmd Title={_a(name)} Comment="" CmdOnMethod="GET" CmdOn={_a(cmd)} CmdOnHTTP="" CmdOnPost="" '

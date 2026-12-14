@@ -177,6 +177,8 @@ Standard-Effektnummern: 10 Funkeln (sparkle) · 20 Glitzern (glisten) · 30 Kerz
 5. **Hinweistext:** Schreib die Effekt-Tabelle in den Hinweistext der Lichtsteuerung. So kennt jeder die Nummern.
 6. **Test:** Wähle die Stimmung. Das Protokoll auf der Seite *Light Bridge* zeigt jeden Wert aus Loxone (`wohnen_baum#fx;10`).
 
+**Auf der Seite Light Bridge:** Der Tab *Loxone* hat eine Karte *Effekte*. Sie zeigt, welche Zahl welchen Effekt startet, und testet einen Effekt mit einem Knopf. *Befehle pro Lampe* und die Vorlagen enthalten die Befehle `#fx` und `#tempo` jeder Lampe mit Effekten. Die Kachel in der *Übersicht* zeigt den laufenden Effekt und sein Tempo.
+
 Gut zu wissen:
 - Nutze `<v.0>`, nicht `<v>`. Mit `<v>` sendet Loxone grosse Werte in Exponentschreibweise und verliert Stellen.
 - Nicht jede Lampe kann jeden Effekt. Filament-Lampen können nur Kerze. In einer gemischten Zone zeigen die Lampen ohne den Effekt nur die Farbe.

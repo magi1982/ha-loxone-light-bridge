@@ -174,6 +174,22 @@ def supported_effects(resource: Any) -> list[str]:
     return []
 
 
+NOT_EFFECTS = frozenset({"off", "none", NO_EFFECT})
+
+
+def light_effects(effect_list: Any) -> list[str]:
+    """Effect names of a Home Assistant light (attribute ``effect_list``), without "off" / "none". Max. 40 names."""
+    if not isinstance(effect_list, list | tuple):
+        return []
+    names = [str(x).strip()[:40] for x in effect_list if isinstance(x, str) and x.strip()]
+    return [x for x in dict.fromkeys(names) if x.lower() not in NOT_EFFECTS][:40]
+
+
+def table_rows(table: dict[int, str]) -> list[dict[str, Any]]:
+    """The effect table for the panel: ``[{"value": 10, "effect": "sparkle"}, …]``, sorted by value."""
+    return [{"value": k, "effect": v} for k, v in sorted(table.items())]
+
+
 @dataclass
 class Channels:
     """The last effect and speed values from Loxone for one name."""

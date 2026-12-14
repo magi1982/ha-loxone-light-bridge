@@ -135,3 +135,10 @@ def test_default_table_is_the_same_in_const() -> None:
     from const import DEFAULT_EFFECT_TABLE
 
     assert DEFAULT_EFFECT_TABLE == effects.DEFAULT_TABLE
+
+
+def test_light_effects_and_table_rows() -> None:
+    assert effects.light_effects(["off", "candle", "None", "candle", "fire", 3, " "]) == ["candle", "fire"]
+    assert effects.light_effects(None) == [] and effects.light_effects("candle") == []
+    assert len(effects.light_effects([f"e{i}" for i in range(60)])) == 40
+    assert effects.table_rows({30: "candle", 10: "sparkle"}) == [{"value": 10, "effect": "sparkle"}, {"value": 30, "effect": "candle"}]

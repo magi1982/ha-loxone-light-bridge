@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
+from custom_components.loxone_light_bridge import hue_direct
 from custom_components.loxone_light_bridge import panel as panel_module
 
 from .conftest import COLOR_LIGHT, MINISERVER, WEBHOOK_ID
@@ -32,6 +33,31 @@ async def test_state(hass: Any, loaded: MockConfigEntry, hass_ws_client: Any) ->
     assert [light["name"] for light in bridge["lights"]] == ["desk", "hall"]
     assert all(light["subentry_id"] for light in bridge["lights"])
     assert bridge["transport"]["receive_port"] == 7010
+
+
+async def test_state_shows_effects(hass: Any, loaded: MockConfigEntry, hass_ws_client: Any) -> None:
+    hass.states.async_set("light.desk", "on", {**COLOR_LIGHT, "effect_list": ["off", "candle", "fire", "None"]})
+    hass.states.async_remove("light.hall")
+    er.async_get(hass).async_get_or_create("light", "hue", "hall-id", suggested_object_id="hall")  # a Hue light without list
+    hass.states.async_set("light.hall", "off", {})
+    client = await hass_ws_client(hass)
+    bridge = (await _ws(client, type="loxone_light_bridge/state"))["result"]["bridges"][0]
+    assert bridge["effect_table"][0] == {"value": 10, "effect": "sparkle"} and len(bridge["effect_table"]) == 10
+    desk, hall = bridge["lights"]
+    assert desk["effects"] == ["candle", "fire"] and desk["has_effects"] and desk["effect"] is None and desk["tempo"] is None
+    assert hall["effects"] == [] and hall["has_effects"]
+    # Loxone sends effect 30 (candle) and speed 40: the panel shows the running effect
+    bridge_obj = loaded.runtime_data
+    with patch.object(hue_direct, "resolve", return_value=None):
+        bridge_obj.test_command("desk#fx", "30")
+        bridge_obj.test_command("desk#tempo", "40")
+        await hass.async_block_till_done()
+    desk = (await _ws(client, type="loxone_light_bridge/state"))["result"]["bridges"][0]["lights"][0]
+    assert desk["effect"] == "candle" and desk["tempo"] == 40
+    res = await _ws(client, type="loxone_light_bridge/templates", entry_id=loaded.entry_id)
+    assert "LB;desk#fx;&lt;v&gt;" in res["result"]["virtual_out_udp_xml"] and "hall#tempo" in res["result"]["virtual_out_udp_xml"]
+    assert "n=desk%23fx&amp;v=" in res["result"]["virtual_out_http_xml"]
+    assert "#" not in res["result"]["virtual_in_udp_xml"]
 
 
 async def test_save_change_delete(hass: Any, loaded: MockConfigEntry, hass_ws_client: Any) -> None:
