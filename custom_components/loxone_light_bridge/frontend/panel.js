@@ -58,7 +58,7 @@ const T = {
     fx_hint: "Loxone sends the effect as a number with <name>#fx and the speed (1 to 100) with <name>#tempo. 0 stops the effect.",
     fx_table: "Numbers and effects", fx_value: "Value", fx_light: "Light", fx_none: "No effect", fx_test: "Test effect",
     fx_started: "Effect sent", fx_stopped: "Effect stopped", fx_failed: "The effect was not sent. Check that the light is reachable.",
-    fx_no_lights: "No light can show effects yet. Hue lights with effects show up here.", fx_go_lights: "Open lights",
+    fx_no_lights: "No light can show effects yet. Hue lights with effects show up here.", fx_go_lights: "Open lights", fx_change: "Change table",
   },
   de: {
     title: "Light Bridge", sub: "Loxone ↔ Lampen in Home Assistant",
@@ -110,7 +110,7 @@ const T = {
     fx_hint: "Loxone sendet den Effekt als Zahl mit <name>#fx und das Tempo (1 bis 100) mit <name>#tempo. 0 stoppt den Effekt.",
     fx_table: "Zahlen und Effekte", fx_value: "Wert", fx_light: "Lampe", fx_none: "Kein Effekt", fx_test: "Effekt testen",
     fx_started: "Effekt gesendet", fx_stopped: "Effekt gestoppt", fx_failed: "Der Effekt wurde nicht gesendet. Prüfe, ob die Lampe erreichbar ist.",
-    fx_no_lights: "Noch keine Lampe kann Effekte. Hue-Lampen mit Effekten erscheinen hier.", fx_go_lights: "Zu den Lampen",
+    fx_no_lights: "Noch keine Lampe kann Effekte. Hue-Lampen mit Effekten erscheinen hier.", fx_go_lights: "Zu den Lampen", fx_change: "Tabelle ändern",
   },
 };
 
@@ -133,6 +133,7 @@ const IC = {
   wand: '<path d="M4 20L16 8M14 4v2M18 6h2M18 10v2M12 6h-2M15 7l2 2"/>',
   upload: '<path d="M12 20V8M6 14l6-6 6 6M4 4h16"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
 };
 const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
@@ -160,7 +161,7 @@ const CSS = `
 :host{--primary:var(--primary-color,#03a9f4);--bg:var(--primary-background-color,#fafafa);--card:var(--card-background-color,var(--ha-card-background,#fff));
 --text:var(--primary-text-color,#212121);--sec:var(--secondary-text-color,#727272);--div:var(--divider-color,rgba(0,0,0,.12));
 --chip:color-mix(in srgb,var(--text) 6%,var(--card));--ok:#43a047;--warn:#ffa000;--err:var(--error-color,#db4437);
---n-cyan:#007ea6;--n-mag:#c2007b;--n-lime:#16801f;--n-orange:#b85400;--n-violet:#7a22d4;--n-yellow:#8a6800;--n-red:#d1102f;--n-teal:#00806e;--n-blue:#2f5fe0;--nglow:none;
+--n-cyan:#006d90;--n-mag:#c2007b;--n-lime:#16801f;--n-orange:#b85400;--n-violet:#7a22d4;--n-yellow:#8a6800;--n-red:#d1102f;--n-teal:#00705f;--n-blue:#2f5fe0;--nglow:none;
 display:block;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,"Segoe UI",sans-serif);font-size:14px;line-height:1.45}
 :host([dark]){--n-cyan:#00e5ff;--n-mag:#ff2bd6;--n-lime:#39ff6a;--n-orange:#ff9a1f;--n-violet:#b86bff;--n-yellow:#ffe14d;--n-red:#ff4d6d;--n-teal:#1de9b6;--n-blue:#4d8dff;--nglow:0 0 12px}
 *{box-sizing:border-box}
@@ -670,9 +671,9 @@ class LoxoneLightBridgePanel extends HTMLElement {
         <div class="field"><label for="fx-val">${esc(this.t("effect"))}</label><select id="fx-val" data-a="fx-val"><option value="0">${esc(this.t("fx_none"))}</option>${choices
           .map((r) => `<option value="${esc(r.value)}" ${String(r.value) === val ? "selected" : ""}>${esc(r.effect)} (${esc(r.value)})</option>`)
           .join("")}</select></div>
-        <div class="bs"><button class="b p" data-a="fx-test" data-n="${esc(cur.name)}" ${this.fxBusy ? "disabled" : ""}>${ic("wand")}${esc(this.t("fx_test"))}</button></div></div>`;
+        <div class="bs"><button class="b p" data-a="fx-test" data-n="${esc(cur.name)}" ${this.fxBusy ? "disabled" : ""}>${ic("spark")}${esc(this.t("fx_test"))}</button></div></div>`;
     }
-    return `<div class="card"><h2>${ic("wand")}${esc(this.t("fx_title"))}<span class="spc"></span><button class="b sm ghost" data-a="options">${ic("gear")}${esc(this.t("change"))}</button></h2>
+    return `<div class="card"><h2>${ic("spark")}${esc(this.t("fx_title"))}<span class="spc"></span><button class="b sm ghost" data-a="options">${ic("gear")}${esc(this.t("fx_change"))}</button></h2>
       <p class="hint">${esc(this.t("fx_hint"))}</p>${table}${form}</div>`;
   }
 
