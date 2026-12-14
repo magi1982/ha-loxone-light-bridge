@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.loxone_light_bridge.logic import hue
+from logic import hue
 
 KEY = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_ab"
 L1 = "11111111-1111-4111-8111-111111111111"
