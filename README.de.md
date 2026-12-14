@@ -25,7 +25,7 @@
 
 Mit Loxone Light Bridge **schaltet dein Loxone Miniserver jede Lampe in Home Assistant** – Philips Hue, Zigbee (ZHA, Zigbee2MQTT), IKEA, Shelly, WLED, Matter und jede andere Lampe oder Lichtgruppe. Home Assistant sendet den Zustand der Lampe an Loxone zurück. So zeigt die Loxone-App den richtigen Zustand.
 
-Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst keinen zusätzlichen Docker-Container, keinen eigenen Hue-Schlüssel und keine zusätzliche Hardware. Home Assistant spricht schon mit deinen Lampen – die Brücke verbindet nur Loxone damit.
+Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst keinen zusätzlichen Docker-Container und keine zusätzliche Hardware. Zum Schalten brauchst du keinen eigenen Hue-Schlüssel. Home Assistant spricht schon mit deinen Lampen – die Brücke verbindet nur Loxone damit.
 
 > Die Screenshots zeigen Beispieldaten.
 
@@ -54,7 +54,7 @@ Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst 
 - **Schnell eingerichtet:** Vorschläge pro Raum und Übernahme deiner loxHueBridge-`config.json`.
 - **Du wählst den Weg.** UDP in beide Richtungen (empfohlen) oder HTTP (lokaler Webhook) für Befehle von Loxone.
 - **Zustand zurück an Loxone** über UDP, mit Grenze pro Lampe und ohne Echo von Änderungen, die Loxone selbst geschickt hat.
-- **Hue-Effekte aus Loxone-Stimmungen:** Kerze, Feuer, Funkeln, Prisma und mehr – in der Farbe des Kreises und mit eigenem Tempo. Zwei zusätzliche Dimmer-Kreise pro Lampe, kein zusätzlicher Schlüssel.
+- **Hue-Effekte aus Loxone-Stimmungen:** Kerze, Feuer, Funkeln, Prisma und mehr – in der Farbe des Kreises und mit eigenem Tempo. Zwei zusätzliche Dimmer-Kreise pro Lampe. Für Farbe und Tempo koppelst du die Hue Bridge einmal (Link-Knopf).
 - **Loxone-Formate eingebaut:** Ein/Aus, 0–100 %, RGB (`BBBGGGRRR`) und Tunable White (`20BBBKKKK`). RGB an einer reinen Weiss-Lampe wird zur Farbtemperatur.
 - **Vorlagen für Loxone Config:** Eine Aktion erstellt den virtuellen Ausgang und den virtuellen UDP-Eingang mit einem Befehl pro Lampe.
 - **Nur lokal.** Keine Cloud, kein Passwort für den Miniserver, Absenderfilter von Anfang an aktiv.
@@ -159,12 +159,24 @@ Nutze Hue-Effekte wie Kerze, Feuer oder Funkeln in deinen Loxone-Stimmungen. Gib
 Standard-Effektnummern: 10 Funkeln (sparkle) · 20 Glitzern (glisten) · 30 Kerze (candle) · 40 Feuer (fire) · 50 Opal · 60 Prisma (prism) · 70 Unterwasser (underwater) · 80 Kosmos (cosmos) · 90 Sonnenstrahl (sunbeam) · 100 Zauber (enchant). Ein Wert zwischen zwei Nummern nimmt die nächste. Die Tabelle änderst du in den Optionen.
 
 - Eine Stimmung sendet alle drei Werte gleichzeitig. Die Brücke sammelt sie kurz (Option *Sammelzeit für Effekte*, 0,2 s) und sendet **einen** Befehl. Die Reihenfolge der Werte spielt keine Rolle.
-- Hue-Lampen: Die Brücke sendet Effekt, Farbe und Tempo über die Verbindung der Hue-Integration von Home Assistant (CLIP-API v2, `effects_v2`). Sie braucht keinen eigenen Schlüssel. Die Hue-Integration selbst kann nur den Effektnamen setzen.
+- Hue-Lampen mit gekoppelter Hue Bridge: Die Brücke sendet Effekt, Farbe und Tempo mit ihrem **eigenen** Hue-Schlüssel (CLIP-API v2, `effects_v2`). Siehe *Hue Bridge koppeln* unten.
+- Hue-Lampen ohne gekoppelte Hue Bridge: Die Brücke setzt Farbe und Helligkeit und dann den Effektnamen (`light.turn_on`). Ohne Farbe und Tempo für den Effekt. Die Hue-Integration von Home Assistant kann nur den Effektnamen setzen.
 - Eine Hue-Zone oder ein Raum: Jede Lampe der Zone bekommt den Effekt. Eine Lampe, die den Effekt nicht kann, bekommt nur Farbe und Helligkeit.
 - Andere Lampen: Die Brücke setzt Farbe und Helligkeit und dann den Effektnamen aus der Effektliste der Lampe. Ohne Farbe und Tempo für den Effekt.
 - Effekt 0: Die Lampe zeigt wieder die normale Farbe. Wert 0 im Farbkreis schaltet die Lampe aus, auch mit Effekt.
 - Manche Effekte nutzen bei manchen Lampen eigene Farben. Teste deine Stimmungen.
 - Tipp: Schreib die Effekt-Tabelle in den Hinweistext der Lichtsteuerung in Loxone Config.
+
+### Hue Bridge koppeln (optional, für Farbe und Tempo)
+Die Brücke nutzt nie den Schlüssel oder die Verbindung der Hue-Integration. Für Farbe und Tempo braucht sie einen eigenen Schlüssel:
+1. Öffne *Einstellungen → Geräte & Dienste → Loxone Light Bridge*.
+2. Wähle **Hue Bridge koppeln** (neben *Lampe hinzufügen*).
+3. Gib die IP-Adresse der Hue Bridge ein (Hue-App → *Einstellungen → Bridges*).
+4. Drücke den runden Link-Knopf auf der Hue Bridge. Wähle dann innert 30 Sekunden **Senden**.
+
+Der Schlüssel liegt nur in diesem Eintrag. Er steht nicht in der Diagnose. Die Hue-App zeigt ihn als `loxone_light_bridge#home_assistant`: Lösche ihn dort, um den Zugriff zu entfernen. Ändert sich die Adresse der Hue Bridge, wähle *Neu koppeln* beim Eintrag. Die Hue Bridge nutzt im lokalen Netz ein selbst signiertes Zertifikat. Darum prüft die Brücke es nicht (wie die Hue-Integration).
+
+Antwortet die Hue Bridge nicht oder ist der Schlüssel gelöscht, schreibt die Brücke eine Warnung ins Log und sendet den Effektnamen mit `light.turn_on`.
 
 ### Effekte Schritt für Schritt einrichten
 1. **Home Assistant:** Ordne die Lampe oder Hue-Zone in der Brücke zu, zum Beispiel `wohnen_baum` (Seite *Light Bridge* → *Lampen*). Für Effekte braucht es keine eigene Zuordnung.

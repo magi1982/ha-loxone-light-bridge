@@ -27,6 +27,9 @@ from .const import (
     DEFAULT_TRANSITION,
     DEFAULTS,
     DOMAIN,
+    HUE_BRIDGE_ID,
+    HUE_HOST,
+    HUE_KEY,
     MAP_ENTITY,
     MAP_FEEDBACK,
     MAP_KIND,
@@ -44,9 +47,11 @@ from .const import (
     OPT_RECEIVE_PORT,
     OPT_RECEIVE_UDP,
     RESERVED_PORTS,
+    SUBENTRY_HUE,
     SUBENTRY_LIGHT,
 )
-from .logic import codec, effects, mapping, net, protocol
+from .hue_client import HueError, async_pair
+from .logic import codec, effects, hue, mapping, net, protocol
 from .netinfo import async_listen_field, async_resolve
 
 
@@ -91,7 +96,7 @@ class LoxoneLightBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
     @classmethod
     @callback
     def async_get_supported_subentry_types(cls, config_entry: ConfigEntry) -> dict[str, type[ConfigSubentryFlow]]:
-        return {SUBENTRY_LIGHT: LightMappingFlow}
+        return {SUBENTRY_LIGHT: LightMappingFlow, SUBENTRY_HUE: HueBridgeFlow}
 
     @staticmethod
     @callback
@@ -296,3 +301,52 @@ class LightMappingFlow(ConfigSubentryFlow):
             if not errors:
                 return self.async_update_and_abort(self._get_entry(), subentry, title=data[MAP_NAME], unique_id=data[MAP_NAME], data=data)
         return self.async_show_form(step_id="reconfigure", data_schema=self._schema(user_input or dict(subentry.data)), errors=errors)
+
+
+class HueBridgeFlow(ConfigSubentryFlow):
+    """Pair with a Hue bridge (link button). Gives effects their colour and speed. The key stays in this sub-entry."""
+
+    async def _pair(self, user_input: dict[str, Any], errors: dict[str, str]) -> tuple[str, str, str] | None:
+        host = hue.check_host(user_input.get(HUE_HOST))
+        if host is None:
+            errors[HUE_HOST] = "bad_host"
+            return None
+        try:
+            bridge_id, key = await async_pair(self.hass, host)
+        except hue.PairError as err:
+            errors["base"] = err.reason  # link_not_pressed, bad_answer
+            return None
+        except HueError:
+            errors["base"] = "cannot_connect"
+            return None
+        return host, bridge_id, key
+
+    def _schema(self, host: str) -> vol.Schema:
+        return vol.Schema({vol.Required(HUE_HOST, default=host): str})
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None and (paired := await self._pair(user_input, errors)):
+            host, bridge_id, key = paired
+            entry = self._get_entry()
+            if any(s.unique_id == bridge_id for s in entry.subentries.values() if s.subentry_type == SUBENTRY_HUE):
+                return self.async_abort(reason="already_configured")
+            return self.async_create_entry(
+                title=f"Hue bridge {host}", data={HUE_HOST: host, HUE_BRIDGE_ID: bridge_id, HUE_KEY: key}, unique_id=bridge_id
+            )
+        return self.async_show_form(step_id="user", data_schema=self._schema(str((user_input or {}).get(HUE_HOST, ""))), errors=errors)
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        """New address of the same Hue bridge, or a new key (press the link button again)."""
+        subentry = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
+        if user_input is not None and (paired := await self._pair(user_input, errors)):
+            host, bridge_id, key = paired
+            if bridge_id != subentry.unique_id:
+                errors["base"] = "other_bridge"
+            else:
+                return self.async_update_and_abort(
+                    self._get_entry(), subentry, title=f"Hue bridge {host}", data={HUE_HOST: host, HUE_BRIDGE_ID: bridge_id, HUE_KEY: key}
+                )
+        host = str((user_input or {}).get(HUE_HOST, subentry.data.get(HUE_HOST, "")))
+        return self.async_show_form(step_id="reconfigure", data_schema=self._schema(host), errors=errors)
