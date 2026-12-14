@@ -49,7 +49,7 @@ Die Integration ersetzt eigene Brücken-Container wie loxHueBridge. Du brauchst 
   <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-loxone-light-bridge/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
 </p>
 
-- **Eigene Seite in der Seitenleiste** – Übersicht mit Live-Kacheln, Lampen, Protokoll und Loxone-Anleitung. Hell und dunkel, Deutsch und Englisch, auch am Handy.
+- **Eigene Seite in der Seitenleiste** – Übersicht mit Live-Kacheln, Lampen, Verlauf und Loxone-Anleitung. Hell und dunkel, Deutsch und Englisch, auch am Handy.
 - **Jede Lampe in Home Assistant**, nicht nur Hue. Lichtgruppen gehen auch.
 - **Schnell eingerichtet:** Vorschläge pro Raum und Übernahme deiner loxHueBridge-`config.json`.
 - **Du wählst den Weg.** UDP in beide Richtungen (empfohlen) oder HTTP (lokaler Webhook) für Befehle von Loxone.
@@ -99,7 +99,7 @@ Nach der Einrichtung erscheint **Light Bridge** in der Seitenleiste (nur für Ad
 |---|---|
 | **Übersicht** | Zähler, die aktiven Wege und eine Live-Kachel pro Lampe: echte Farbe, letzter Wert von Loxone, Knöpfe *Ein*, *Aus* und *An Loxone senden*. |
 | **Lampen** | Suchen, nach Raum filtern, Lampen hinzufügen, ändern und löschen. **Vorschläge pro Raum** fügen viele Lampen auf einmal hinzu. **Von loxHueBridge übernehmen** liest ihre `config.json`. |
-| **Protokoll** | Die letzten 100 Meldungen: Befehle, Zustände, abgelehnte Meldungen und Tests. |
+| **Verlauf** | Die letzten 100 Meldungen: Befehle, Zustände, abgelehnte Meldungen und Tests. |
 | **Loxone** | Die drei Schritte für Loxone Config: Adressen, Befehle, Kopier-Knöpfe und die Vorlagen zum Herunterladen. |
 
 ## Lampen hinzufügen
@@ -175,7 +175,7 @@ Standard-Effektnummern: 10 Funkeln (sparkle) · 20 Glitzern (glisten) · 30 Kerz
 3. **Loxone Config – Lichtsteuerung:** Stelle zwei freie Kreise auf den Typ **Dimmer**, zum Beispiel *Baum Effekt* und *Baum Tempo*. Verbinde ihre Ausgänge mit den beiden Befehlen.
 4. **Stimmungen:** Setze die Werte in jeder Stimmung. Effekt 0 = normales Licht. Beispiel Stimmung *Weihnachten*: Farbkreis warmweiss 100 %, Effekt 10 (Funkeln), Tempo 30.
 5. **Hinweistext:** Schreib die Effekt-Tabelle in den Hinweistext der Lichtsteuerung. So kennt jeder die Nummern.
-6. **Test:** Wähle die Stimmung. Das Protokoll auf der Seite *Light Bridge* zeigt jeden Wert aus Loxone (`wohnen_baum#fx;10`).
+6. **Test:** Wähle die Stimmung. Der Reiter *Verlauf* auf der Seite *Light Bridge* zeigt jeden Wert aus Loxone (`wohnen_baum#fx;10`).
 
 **Auf der Seite Light Bridge:** Der Tab *Loxone* hat eine Karte *Effekte*. Sie zeigt, welche Zahl welchen Effekt startet, und testet einen Effekt mit einem Knopf. *Befehle pro Lampe* und die Vorlagen enthalten die Befehle `#fx` und `#tempo` jeder Lampe mit Effekten. Die Kachel in der *Übersicht* zeigt den laufenden Effekt und sein Tempo.
 

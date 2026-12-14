@@ -4,6 +4,13 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.5.1] – 2026-12-14
+### Changed
+- **Shared design of all apps:** a 3 px accent line (violet, magenta, orange, teal) under the page header.
+- The tab *Log* is now *History* (German: *Verlauf*), like in Home Assistant.
+- **Lights tab:** each light shows at most 2 labels (Loxone name and kind). Area, transition, state feedback, effects and the entity ID are under *Details*.
+- **Phone:** up to 870 px the tabs are a bar at the bottom.
+
 ## [0.5.0] – 2026-12-14
 ### Added
 - **Effects in the page:** a new card *Effects* on the Loxone tab shows which number starts which effect and tests an effect with one button.
