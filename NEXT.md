@@ -1,5 +1,14 @@
 # NEXT – Loxone Light Bridge
 
+## Shared design (decision 2026-12-14)
+**Status:** decided, not built – waits for "mach es". Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+- Shared app header (logo, name, 1 status line, max. 2 icon buttons) with a 3 px accent line below.
+- Accents: Normal (HA blue) · Neon (default: violet, magenta, orange, turquoise) · Aurora. Accent only for the line, data and celebrations – never buttons, text or surfaces.
+- Base = HA variables (`--ds-*`); Dark is the default without an HA theme.
+- Motion: feedback 150 ms, transition 250 ms, celebration max. 1.5 s. Setting "Motion: Full · Calm · Off".
+- Tabs on top from 871 px, at the bottom up to 870 px, no own sidebar.
+- Density "Calm". Tabs stay; "Protokoll/Log" becomes "Verlauf/History" like HA. Max. 2 status pills per light, the rest under "Details".
+
 ## 0.1.0 – built (2026-12-06), first test at the maintainer's house open
 - Transport per direction (UDP / webhook in, UDP out), light mappings as subentries, Loxone formats, feedback throttle, no echo, template export, diagnostics, CI and security like Loxone Logger.
 
