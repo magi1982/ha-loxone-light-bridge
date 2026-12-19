@@ -61,7 +61,7 @@ class DiagnosticSensor(SensorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=f"Loxone Light Bridge ({entry.title})",
-            manufacturer="magi builds",
+            manufacturer="magibuilds",
             model="Loxone Light Bridge",
             sw_version=VERSION,
             entry_type=DeviceEntryType.SERVICE,

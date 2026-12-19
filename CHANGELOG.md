@@ -3,6 +3,11 @@
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- The device manufacturer is now shown as **magibuilds** (was "magi builds").
+### Security
+- New check *Identity*: every new commit must use a public project identity.
+- Test tools in CI are pinned to fixed versions. Dependabot updates them.
 
 ## [0.6.0] – 2026-12-14
 ### Changed
