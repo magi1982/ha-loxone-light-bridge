@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # create the tag and the release
+      id-token: write  # sign the build provenance
+      attestations: write  # store the build provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +41,17 @@ jobs:
           previous="$(git tag --list 'v*.*.*' --sort=-v:refname | grep -vx "${TAG}" | head -n1 || true)"
           python3 tools/release_notes.py "${TAG}" "${previous}" > notes.md
           cat notes.md
+      - name: Build the HACS zip
+        run: |
+          # HACS downloads this file (hacs.json: zip_release). GitHub counts every download.
+          (cd custom_components/loxone_light_bridge && zip -r -X "$GITHUB_WORKSPACE/loxone_light_bridge.zip" . -x '*__pycache__*' '*.pyc')
+          unzip -l loxone_light_bridge.zip
+          unzip -l loxone_light_bridge.zip | grep -q ' manifest.json$'
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: loxone_light_bridge.zip
+
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,4 +60,4 @@ jobs:
           if gh release view "${TAG}" > /dev/null 2>&1; then
             echo "Release ${TAG} exists already. Bump the version first."; exit 1
           fi
-          gh release create "${TAG}" --title "${TAG}" --notes-file notes.md --target "${GITHUB_SHA}"
+          gh release create "${TAG}" --title "${TAG}" --notes-file notes.md --target "${GITHUB_SHA}" "loxone_light_bridge.zip"

@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.1] – 2026-12-20
+### Changed
+- **Release as a zip file:** each release now has `loxone_light_bridge.zip`. HACS and the Marketplace install this file (`zip_release` in `hacs.json`). GitHub counts the downloads, so the maintainer can see how often the integration is installed.
+### Security
+- The release zip gets a signed build provenance (GitHub attestation).
+
 ## [0.6.0] – 2026-12-14
 ### Changed
 - **Own pairing with the Hue bridge** (HACS review): the bridge no longer uses the connection or the key of the Home Assistant Hue integration. For effects with colour and speed, pair the Hue bridge once: *Loxone Light Bridge → Pair Hue bridge*, press the link button, select *Submit*. The key stays in this entry and is not in the diagnostics.

@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "Loxone Light Bridge"
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 
 
 def _manifest() -> dict:
