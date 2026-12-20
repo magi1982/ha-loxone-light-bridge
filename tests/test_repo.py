@@ -148,6 +148,11 @@ def test_release_notes():
 def test_hacs_and_brand_files():
     hacs = json.loads((ROOT / "hacs.json").read_text())
     assert hacs["name"] == "Loxone Light Bridge"
+    # HACS installs the release zip; GitHub counts its downloads.
+    assert hacs["zip_release"] is True and hacs["filename"] == "loxone_light_bridge.zip"
+    release = (ROOT / ".github" / "workflows" / "release.yaml").read_text()
+    assert 'zip -r -X "$GITHUB_WORKSPACE/loxone_light_bridge.zip"' in release
+    assert '"loxone_light_bridge.zip"' in release.split("gh release create", 1)[1]
     for name in ("icon.png", "icon@2x.png", "logo.png", "logo@2x.png", "dark_logo.png", "dark_logo@2x.png"):
         assert (COMP / "brand" / name).is_file(), name
 
