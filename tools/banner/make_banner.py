@@ -103,7 +103,7 @@ def main() -> None:
     for lang, name in (("en", "banner.png"), ("de", "banner.de.png")):
         src = out / f".{lang}.svg"
         src.write_text(svg(lang), encoding="utf-8")
-        subprocess.run(["rsvg-convert", "-w", "1280", str(src), "-o", str(out / name)], check=True)  # noqa: S603, S607  # nosec B603 B607
+        subprocess.run(["rsvg-convert", "-w", "1280", str(src), "-o", str(out / name)], check=True)  # noqa: S603, S607  # nosec B603 B607 – fixed command, no user input
         src.unlink()
     sys.stdout.write("banners written\n")
 

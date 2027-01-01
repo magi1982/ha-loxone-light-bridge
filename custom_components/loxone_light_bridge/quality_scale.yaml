@@ -37,7 +37,7 @@ rules:
   parallel-updates: done
   reauthentication-flow:
     status: exempt
-    comment: No authentication – Loxone sends to the bridge; the webhook id is created by the bridge.
+    comment: Loxone needs no sign-in. The Hue key is optional (effects with colour and speed); *Pair again* in the dialog renews it, and lights work without it.
   test-coverage: done
   # Gold
   devices: done
@@ -78,6 +78,6 @@ rules:
     status: exempt
     comment: No external library – Home Assistant and the Python standard library only.
   inject-websession:
-    status: exempt
-    comment: No HTTP client – never HTTP to Loxone; feedback goes over UDP.
+    status: done
+    comment: Only the optional Hue bridge uses HTTP, with the shared session. Never HTTP to Loxone; feedback goes over UDP.
   strict-typing: done
