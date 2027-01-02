@@ -299,7 +299,7 @@ The device *Loxone Light Bridge* has these diagnostic sensors: *Received command
 Details and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## Remove the integration
-1. Settings → Devices & services → Loxone Light Bridge → ⋮ → **Delete**.
+1. Settings → Devices & services → Loxone Light Bridge → ⋮ → **Delete**. The saved templates (`loxone_light_bridge/*.xml`) are deleted too.
 2. Uninstall it in the Marketplace or in HACS, then restart Home Assistant.
 3. In Loxone Config, delete the virtual output and the virtual UDP input.
 

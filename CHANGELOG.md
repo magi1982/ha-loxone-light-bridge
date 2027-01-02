@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.2] – 2027-01-01
+### Privacy
+- **Clean removal:** when you delete the integration, it also deletes the saved Loxone Config templates. They hold the names of your lights and the webhook id.
+### Security
+- Fixed versions for all test tools. SECURITY.md names the optional Hue bridge.
+
 ## [0.6.1] – 2026-12-20
 ### Changed
 - **Release as a zip file:** each release now has `loxone_light_bridge.zip`. HACS and the Marketplace install this file (`zip_release` in `hacs.json`). GitHub counts the downloads, so the maintainer can see how often the integration is installed.

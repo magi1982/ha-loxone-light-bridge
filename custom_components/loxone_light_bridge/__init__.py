@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,8 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 ATTR_ENTRY = "config_entry_id"
 ATTR_SAVE = "save_files"
+EXPORT_FILES = ("virtual_out_http", "virtual_out_udp", "virtual_in_udp")
+LOG = logging.getLogger(__name__)
 
 EXPORT_SCHEMA = vol.Schema({vol.Required(ATTR_ENTRY): cv.string, vol.Optional(ATTR_SAVE, default=False): cv.boolean})
 
@@ -66,6 +69,24 @@ def _write_files(folder: Path, result: dict[str, Any]) -> None:
     for key, text in result.items():
         if key.endswith("_xml") and isinstance(text, str):
             (folder / f"{key.removesuffix('_xml')}.xml").write_text(text, encoding="utf-8")
+
+
+def _delete_files(folder: Path) -> None:
+    """Delete only our own three files; the folder goes only when it is empty."""
+    for key in EXPORT_FILES:
+        (folder / f"{key}.xml").unlink(missing_ok=True)
+    if folder.is_dir() and not any(folder.iterdir()):
+        folder.rmdir()
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: LoxoneLightBridgeConfigEntry) -> None:
+    """The saved templates hold the names of the lights and the webhook id: delete them with the last bridge."""
+    if any(e.entry_id != entry.entry_id for e in hass.config_entries.async_entries(DOMAIN)):
+        return
+    try:
+        await hass.async_add_executor_job(_delete_files, Path(hass.config.path(EXPORT_DIR)))
+    except OSError as err:
+        LOG.warning("Could not delete the saved templates in %s: %s", EXPORT_DIR, type(err).__name__)
 
 
 async def async_build_templates(hass: HomeAssistant, entry: LoxoneLightBridgeConfigEntry) -> dict[str, Any]:

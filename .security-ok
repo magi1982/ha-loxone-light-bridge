@@ -1,0 +1,12 @@
+# Findings of .github/scripts/security_check.py that are known. Changed code is a new finding.
+ha:H14|custom_components/loxone_light_bridge/hue_client.py|6d92e14b  # the Hue bridge has a self-signed certificate, local network only, documented
+ha:H14|custom_components/loxone_light_bridge/hue_client.py|efdd46ab  # the Hue bridge has a self-signed certificate, local network only, documented
+semgrep:insecure-document-method|custom_components/loxone_light_bridge/frontend/panel.js|0c13ff05  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/loxone_light_bridge/frontend/panel.js|25cf2c54  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/loxone_light_bridge/frontend/panel.js|4e2b230b  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/loxone_light_bridge/frontend/panel.js|9106fa54  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/loxone_light_bridge/frontend/panel.js|ce26f29c  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/loxone_light_bridge/frontend/panel.js|ebd880da  # values escaped with esc(), read for the security pass 2027-01
+semgrep:raw-html-join|custom_components/loxone_light_bridge/frontend/panel.js|7eeadce6  # values escaped with esc() before the join
+semgrep:regex_dos|custom_components/loxone_light_bridge/logic/hue.py|984c5858  # input is a short id, no nested repetition
+semgrep:unsafe-dynamic-method|custom_components/loxone_light_bridge/frontend/panel.js|0c13ff05  # fixed names from our own buttons

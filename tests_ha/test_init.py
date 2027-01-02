@@ -11,6 +11,7 @@ from homeassistant.core import Context
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
+from custom_components.loxone_light_bridge import async_remove_entry
 from custom_components.loxone_light_bridge.const import DOMAIN, SERVICE_EXPORT
 from custom_components.loxone_light_bridge.diagnostics import async_get_config_entry_diagnostics
 
@@ -135,6 +136,24 @@ async def test_export_action(hass: Any, loaded: MockConfigEntry, tmp_path: Any) 
     assert saved["saved_to"].endswith("loxone_light_bridge")
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, SERVICE_EXPORT, {"config_entry_id": "nope"}, blocking=True, return_response=True)
+
+
+async def test_remove_deletes_the_saved_templates(hass: Any, loaded: MockConfigEntry, tmp_path: Any, caplog: Any) -> None:
+    folder = tmp_path / "loxone_light_bridge"
+    with patch.object(hass.config, "path", return_value=str(folder)):
+        await hass.services.async_call(
+            DOMAIN, SERVICE_EXPORT, {"config_entry_id": loaded.entry_id, "save_files": True}, blocking=True, return_response=True
+        )
+        (folder / "own.txt").write_text("x", encoding="utf-8")
+        assert await hass.config_entries.async_remove(loaded.entry_id)
+        await hass.async_block_till_done()
+        assert [p.name for p in folder.iterdir()] == ["own.txt"]  # a file of the user stays
+        (folder / "own.txt").unlink()
+        await async_remove_entry(hass, loaded)
+        assert not folder.exists()
+        with patch("custom_components.loxone_light_bridge._delete_files", side_effect=PermissionError("x")):
+            await async_remove_entry(hass, loaded)
+    assert "Could not delete the saved templates" in caplog.text
 
 
 async def test_export_action_admins_and_automations_only(hass: Any, loaded: MockConfigEntry, hass_read_only_user: Any) -> None:
